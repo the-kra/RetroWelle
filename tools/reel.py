@@ -2,7 +2,7 @@
 
   1  Die Traegerwelle: Schwingung, Quarz und Regelschleife, Frequenz einstellen
   2  Die Modulation:   AM und FM, Rolle der Amplitude, Daempfung
-  3  Durch die Luft:   Abstrahlung am Draht, Empfang an der Antenne
+  3  Durch die Luft:   Abstrahlung am Draht, Drahtlaenge, Empfang an der Antenne
   4  Im Radio:         Schwingkreis, Empfangsfenster, Begrenzer, Demodulator, Lautsprecher
 
 Aufruf:  python tools/reel.py            alle vier Videos
@@ -328,6 +328,28 @@ def s_abstrahlen(d, t, a):
     text(d, "Beide wechseln, erzeugen sich gegenseitig neu\nund wandern als Funkwelle davon", 1520, 38, CREME, a)
 
 
+def s_stab(d, t, a):
+    kopf(d, NR[0], "Wie lang soll\nder Draht sein?", a)
+    x_ende, breite, amp, k = 940, 800, 105, math.pi / 2 / 800     # 800 Pixel = eine Viertelwelle = 85 cm
+    ph = math.cos(t * 3.2)
+    for y, laenge, titel_, farbe in ((760, 800, "Viertelwelle: 85 cm", GOLD), (1170, 141, "Unser Draht: 15 cm", ROT)):
+        text(d, titel_, y - 190, 40, farbe, a)
+        for vz in (1, -1):                                        # gestrichelt: die ganze Viertelwelle als Massstab
+            for x0 in range(0, breite, 28):
+                linie(d, [(x_ende - x, y - vz * amp * math.sin(k * x)) for x in range(x0, min(breite, x0 + 15), 3)], GRAU, 3, a)
+        pts = [(x_ende - x, y - amp * math.sin(k * x) * ph) for x in range(0, laenge + 1, 3)]
+        d.polygon([(px * S, py * S) for px, py in pts + [(x_ende - laenge, y), (x_ende, y)]], fill=mix(GOLD, a * 0.3))
+        linie(d, pts, GOLD, 6, a)
+        linie(d, [(x_ende - laenge, y), (x_ende, y)], farbe, 10, a)
+        kasten(d, x_ende - laenge - 26, y - 18, x_ende - laenge, y + 18, 5, DGRUEN, a, rand=GRUEN)
+    text(d, "Strom", 610, 32, GOLD, a, x=260)
+    text(d, "offenes Ende:\nStrom null", 800, 28, CREME, a, x=930)
+    text(d, "Sender", 1200, 28, CREME, a, x=700)
+    text(d, "λ/4 = 3,41 m : 4 = 85 cm", 1370, 46, CREME, a)
+    text(d, "Kurzer Draht: nur ein Stück der Welle", 1480, 40, CREME, a)
+    text(d, "strahlt schwach – hier gewollt", 1600, 50, GOLD, a)
+
+
 # ------------------------------------------------------------------ Teil 2: Empfangen
 def e_antenne(d, t, a):
     kopf(d, NR[0], "Die Welle trifft\ndie Antenne", a)
@@ -435,6 +457,7 @@ REELS = {
         (titel("Vom Draht durch\ndie Luft zur Antenne", "Teil 3 von 4: Senden und Auffangen"),
          "Teil drei von vier: vom Draht durch die Luft zur Antenne."),
         (s_abstrahlen, "Die gesendete Welle, also Träger samt Musik, läuft in ein Stück Draht. Die Wechselspannung treibt dort Ladungen hin und her, es fließt ein Wechselstrom. Die Spannung erzeugt ein elektrisches Feld, der Strom ein magnetisches. Beide wechseln ständig, erzeugen sich gegenseitig neu und wandern so gemeinsam als Funkwelle davon."),
+        (s_stab, "Wie lang soll der Draht sein? Am offenen Ende kann kein Strom fließen. Von dort zurück wächst der Strom wie ein Stück Sinuswelle. Nach einer Viertelwelle, das sind bei uns fünfundachtzig Zentimeter, ist er am größten. So lang strahlt ein Draht am besten. Unser Draht hat nur fünfzehn Zentimeter. Er nutzt nur ein kleines Stück der Welle und strahlt viel schwächer. Genau das wollen wir, denn das Radio steht direkt darüber."),
         (e_antenne, "Die Funkwelle trifft die Antenne des Radios. Ihr elektrisches Feld schiebt die Elektronen im Metallstab hin und her. So fließt wieder ein Wechselstrom, und am Fuß der Antenne entsteht eine Wechselspannung. Winzig klein: nur ein paar Millionstel Volt."),
         (schluss("Strom und Spannung\n→ zwei Felder →\nStrom und Spannung", "15 cm Draht genügen zum Senden", "Teil 4: Was das Radio\ndaraus macht", size=64),
          "Aus Strom und Spannung im Draht werden zwei Felder. Und aus den Feldern werden in der Antenne wieder Strom und Spannung. Im letzten Teil: was das Radio daraus macht."),
