@@ -1,0 +1,8 @@
+.DS_Store
+*.kicad_prl
+*-backups/
+__pycache__/
+fp-info-cache
+*.lck
+build/
+*.svg.png
