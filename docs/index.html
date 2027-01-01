@@ -29,7 +29,8 @@
   .seiten { display:flex; justify-content:center; gap:8px; padding:12px 16px 0; }
   .seiten a { text-decoration:none; color:var(--creme); padding:6px 16px; border-radius:999px; border:1px solid rgba(239,226,196,.3); }
   .seiten a.hier { background:var(--gold); color:var(--dunkel); border-color:var(--gold); font-weight:700; }
-  .marke { background:var(--rot); color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+  .marke { background:rgba(47,59,44,.78); color:#EFE2C4; border:1px solid rgba(239,226,196,.55); border-radius:999px; padding:1px 7px; font-size:.68rem; font-weight:500; letter-spacing:.02em; white-space:nowrap; pointer-events:none; }
+  .marke::before { content:""; display:inline-block; width:5px; height:5px; border-radius:50%; background:#C8A452; margin-right:5px; vertical-align:middle; }
   .knopf { display:inline-block; background:var(--gold); color:var(--dunkel); font-weight:700; text-decoration:none; padding:9px 18px; border-radius:999px; }
 </style>
 </head>
@@ -56,7 +57,7 @@
     </div>
     <div class="karte">
       <model-viewer src="sockel.glb" camera-controls camera-orbit="155deg 70deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockel von hinten">
-        <div class="marke" slot="hotspot-usb" data-position="0 0.0106 -0.057" data-normal="0 0 -1">USB-C 5 V</div>
+        <div class="marke" slot="hotspot-usb" data-position="0 0.0106 -0.057" data-normal="0 0 -1">USB-C</div>
       </model-viewer>
       <h3>Strom: USB-C an der Rückseite</h3>
       <p>Netzteil oder Powerbank anstecken – mehr braucht es nicht. Über denselben Anschluss wird programmiert. Ein Akkufach hat der Sockel nicht.</p>
