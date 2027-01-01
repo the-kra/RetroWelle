@@ -166,7 +166,7 @@ def finish(in_pcb, ses, out_pcb):
     for _ in range(20):
         board.BuildConnectivity()
         con = board.GetConnectivity()
-        lose = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and con.TestTrackEndpointDangling(t)]
+        lose = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and con.TestTrackEndpointDangling(t, False)]
         if not lose:
             break
         for t in lose:
