@@ -48,6 +48,13 @@
   th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--linie); vertical-align:top; }
   th { color:var(--gold); font-weight:600; }
   code { background:rgba(0,0,0,.25); padding:1px 5px; border-radius:5px; }
+  .videos { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; }
+  .videos figure { margin:0; width:min(100%, 300px); text-align:center; }
+  .videos video { display:block; width:100%; border-radius:14px; background:#000; aspect-ratio:9/16; margin-bottom:8px; }
+  .videos p { flex-basis:100%; text-align:center; margin:0; }
+  .kette { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; }
+  .kette span { border:1px solid var(--linie); border-radius:10px; padding:6px 10px; font-size:.9rem; }
+  .kette i { color:var(--gold); font-style:normal; }
   .video video { display:block; width:min(100%, 340px); margin:0 auto 8px; border-radius:14px; background:#000; aspect-ratio:9/16; }
   .frage button { display:block; width:100%; text-align:left; margin:6px 0; }
   .frage button.richtig { background:#4F6B3A; border-color:#A9BC92; }
@@ -59,10 +66,10 @@
 <body>
 <header><div><h1>Lernpfad UKW-Sender</h1><nav class="seiten"><a href="index.html">Projekt</a><a class="hier" href="antenne.html">Lernpfad</a><a href="messlabor.html">Messlabor</a></nav></div></header>
 <nav class="pfad"><div>
-  <a href="#s1"><b>1</b> Aha</a><a href="#s2"><b>2</b> Modulation</a><a href="#s3"><b>3</b> Endstufe</a><a href="#s4"><b>4</b> Dämpfungsglied</a><a href="#s5"><b>5</b> Antenne</a><a href="#s6"><b>6</b> Fragen</a>
+  <a href="#s1"><b>1</b> Aha</a><a href="#s2"><b>2</b> Modulation</a><a href="#s3"><b>3</b> Endstufe</a><a href="#s4"><b>4</b> Dämpfungsglied</a><a href="#s5"><b>5</b> Antenne</a><a href="#s6"><b>6</b> Empfang</a><a href="#s7"><b>7</b> Fragen</a>
 </div></nav>
 <main>
-<p class="klein" style="margin-top:18px">Sechs Stationen, von „Ah, so geht das“ bis zur Rechnung. Jede Station steht für sich; wer nur das Prinzip will, hört nach Station 1 auf. Zum Rechnen und Messen geht es ins <a href="messlabor.html">Messlabor</a>.</p>
+<p class="klein" style="margin-top:18px">Sieben Stationen, von „Ah, so geht das“ bis zur Rechnung. Jede Station steht für sich; wer nur das Prinzip will, hört nach Station 1 auf. Zum Rechnen und Messen geht es ins <a href="messlabor.html">Messlabor</a>.</p>
 
 <h2 id="s1">1 · Aha: kurz gesagt</h2>
 <div class="karte">
@@ -70,10 +77,13 @@
   <p class="klein">Das ist so geplant, aber noch nicht aufgebaut. Ob die Lautstärke und Rauschfreiheit am Radio reichen, zeigt erst der Versuch; dafür ist die Dämpfung in Stufen schaltbar.</p>
 </div>
 
-<h2>1 · Aha: das Video</h2>
-<div class="karte video">
-  <video src="antenne_reel.mp4" poster="antenne_reel.jpg" controls playsinline preload="none"></video>
-  <p class="klein">Erklärvideo im Hochformat, ohne Ton. Gerechnete Animation, keine Aufnahme.</p>
+<h2>1 · Aha: zwei kurze Videos</h2>
+<div class="karte videos">
+  <figure><video src="reel_senden.mp4" poster="reel_senden.jpg" controls playsinline preload="none"></video>
+    <figcaption><b>Teil 1: Senden</b><br>Schwingung, Modulation, Amplitude, Abstrahlung</figcaption></figure>
+  <figure><video src="reel_empfangen.mp4" poster="reel_empfangen.jpg" controls playsinline preload="none"></video>
+    <figcaption><b>Teil 2: Empfangen</b><br>Antenne, Schwingkreis, Begrenzer, Demodulator, Lautsprecher</figcaption></figure>
+  <p class="klein">Hochformat, mit Ton. Gerechnete Animationen, keine Aufnahmen; die Sprecherstimme ist künstlich erzeugt (ElevenLabs).</p>
 </div>
 
 <h2>1 · Aha: die Animation</h2>
@@ -96,8 +106,25 @@
 <h2 id="s2">2 · Vom Ton zur Funkwelle: die Modulation</h2>
 <div class="karte">
   <canvas id="fm" height="260"></canvas>
-  <div class="leiste"><label>Lautstärke der Musik <input id="hub" type="range" min="0" max="100" value="70"></label></div>
-  <p>Oben der Ton, unten die Funkwelle. Die Funkwelle wird nie lauter oder leiser – sie wird <b>enger und weiter</b>. Ein lauter Ton verschiebt die Frequenz stärker (höchstens ±75 kHz um 87,9 MHz), ein hoher Ton verschiebt sie schneller. Das Radio misst genau diese Verschiebung und macht daraus wieder Ton.</p>
+  <div class="leiste">
+    <label>Art <select id="art"><option value="fm" selected>FM – wie UKW</option><option value="am">AM – wie Mittelwelle</option></select></label>
+    <label>Lautstärke der Musik <input id="hub" type="range" min="0" max="100" value="70"></label>
+    <label><input id="stoer" type="checkbox"> Störungen dazu</label>
+  </div>
+  <p><b>Modulation</b> heißt: Man verändert eine schnelle Welle im Takt eines langsamen Signals, damit sie dieses Signal mitnimmt. Die schnelle Welle heißt Träger. An einem Träger kann man zwei Dinge verstellen:</p>
+  <ul>
+    <li><b>die Höhe (Amplitude)</b> – das ist Amplitudenmodulation, AM. So arbeiten Mittel- und Langwelle.</li>
+    <li><b>die Frequenz</b> – das ist Frequenzmodulation, FM. So arbeitet UKW: Die Wellen liegen mal <b>enger</b>, mal <b>weiter</b>, die Höhe bleibt gleich.</li>
+  </ul>
+  <p>Bei FM verschiebt ein lauter Ton die Frequenz stärker (höchstens ±75 kHz um 87,9 MHz), ein hoher Ton verschiebt sie schneller. Mit dem Umschalter oben siehst du den Unterschied zu AM.</p>
+  <h3>Und die Amplitude – ist die bei UKW egal?</h3>
+  <p>Fast. Sie trägt <b>keine Musik</b>, aber ganz ohne geht es nicht:</p>
+  <ul>
+    <li><b>Ohne Amplitude keine Welle.</b> Die Höhe bestimmt, wie viel Leistung der Sender abgibt und wie weit er reicht. Genau daran drehen <code>PA_TRGT</code> und die Dämpfungsglieder.</li>
+    <li><b>Sie muss nur groß genug sein.</b> Solange das Signal am Radio deutlich über dem Rauschen liegt, klingt es gleich gut – egal ob knapp oder zehnmal stärker. Darunter kippt der Empfang ziemlich plötzlich ins Rauschen.</li>
+    <li><b>Störungen treffen vor allem die Höhe.</b> Funken, Motoren oder Gewitter zupfen an der Amplitude. Ein AM-Radio hört das als Knistern. Ein UKW-Radio schneidet die Höhe einfach ab (Begrenzer, Station 6) und wertet nur die Frequenz aus. Schalte oben „Störungen dazu“ ein: Bei AM steckt die Störung mitten im Ton, bei FM nur in der Höhe.</li>
+  </ul>
+  <p class="klein">Der Preis dafür: FM braucht viel mehr Platz im Frequenzband (rund 200 kHz je Sender statt 9 kHz bei AM). Deshalb gibt es FM erst bei hohen Frequenzen wie UKW, wo genug Platz ist.</p>
   <p>Im Sender-IC QN8027 passiert das laut Datenblatt in vier Schritten:</p>
   <ol>
     <li><b>Takt:</b> Der Quarz Y1 schwingt mit 24 MHz. Eine Regelschleife (PLL) leitet daraus die Sendefrequenz ab und hält sie fest – deshalb driftet der Sender nicht.</li>
@@ -141,6 +168,21 @@
   <p>Nein, und die Verwechslung liegt nahe. Ein <b>Filter</b> behandelt Frequenzen unterschiedlich (lässt 87,9 MHz durch, sperrt 176 MHz) und braucht dafür Spulen und Kondensatoren. Ein <b>Dämpfungsglied</b> besteht nur aus Widerständen und macht <b>alle Frequenzen gleich viel leiser</b>. Es gibt auch Pi-Filter, die genauso aussehen – dort sind die Querglieder Kondensatoren und das Längsglied eine Spule. Das Filtern erledigt in dieser Schaltung der Schwingkreis mit L1 aus Station 3.</p>
   <h3>Warum nicht einfach ein Widerstand in Reihe?</h3>
   <p>Ein einzelner Längswiderstand würde auch dämpfen, aber der Sender sähe dann nicht mehr 50 Ω, sondern mehr – und wie viel gedämpft wird, hinge davon ab, was dahinter hängt. Das Pi-Glied zeigt nach <b>beiden Seiten 50 Ω</b> und dämpft um einen festen, berechenbaren Wert. Deshalb kann man mehrere hintereinanderschalten und einfach die dB addieren, und das Messgerät an J6 zeigt verlässliche Werte.</p>
+</div>
+<div class="karte">
+  <h3>Was wird gedämpft – und wie?</h3>
+  <canvas id="daempf" height="230"></canvas>
+  <div class="leiste"><label>Dämpfung <select id="dstufe"><option value="0">0 dB</option><option value="10">10 dB</option><option value="20" selected>20 dB</option><option value="30">30 dB</option></select></label></div>
+  <p>Gedämpft wird die <b>Amplitude</b>, also die Höhe der Welle – und nur sie. Die Widerstände wirken wie ein Spannungsteiler: Ein Teil der Spannung fällt am Längswiderstand ab, ein Teil des Stroms fließt über die Querwiderstände nach Masse. Am Ausgang bleibt eine kleinere Spannung übrig, der Rest der Leistung wird in den Widerständen zu Wärme.</p>
+  <p>Die <b>Frequenz bleibt unberührt</b>: Ein Widerstand behandelt jede Frequenz gleich und verschiebt nichts. Die Abstände der Wellen – und damit die Musik – kommen genau so heraus, wie sie hineingegangen sind. Oben im Bild: gleiche Abstände, kleinere Höhe.</p>
+  <div class="tabelle"><table>
+    <tr><th>Dämpfung</th><th>Spannung (Amplitude)</th><th>Leistung</th></tr>
+    <tr><td>10 dB</td><td>auf 32 %</td><td>auf ein Zehntel</td></tr>
+    <tr><td>20 dB</td><td>auf 10 %</td><td>auf ein Hundertstel</td></tr>
+    <tr><td>30 dB</td><td>auf 3,2 %</td><td>auf ein Tausendstel</td></tr>
+  </table></div>
+  <p>Die Amplitude ist bei UKW also sehr wohl wichtig – nur nicht für den <b>Inhalt</b>, sondern für <b>Stärke und Reichweite</b>. Die Musik stellt man über die Frequenz ein, die Reichweite über die Amplitude. Das sind zwei getrennte Stellschrauben, und das Dämpfungsglied dreht nur an der zweiten.</p>
+  <p class="klein">Leistung hängt am Quadrat der Spannung (P = U² / R). Deshalb ist ein Zehntel der Spannung ein Hundertstel der Leistung.</p>
 </div>
 <div class="karte">
   <h3>Schaltung und Rechnung</h3>
@@ -284,9 +326,34 @@
   </div>
 </div>
 
-<h2 id="s6">6 · Verstanden? Sechs Fragen zum Anklicken</h2>
+<h2 id="s6">6 · Empfang: Vom Feld zurück zum Ton</h2>
+<div class="karte">
+  <h3>Wie wird aus dem Feld wieder Strom und Spannung?</h3>
+  <p>Eine Funkwelle besteht aus zwei Feldern, die zusammengehören und gemeinsam wandern: einem <b>elektrischen</b> und einem <b>magnetischen</b>. Beide wechseln 87,9 Millionen Mal pro Sekunde die Richtung. Eine Antenne kann an jedem der beiden Felder „anfassen“:</p>
+  <ul>
+    <li><b>Stabantenne (UKW):</b> Das elektrische Feld zeigt längs des Stabs und schiebt die Elektronen im Metall hin und her. Zwischen Stab und Gerätemasse entsteht eine Wechselspannung, und es fließt ein kleiner Wechselstrom. Das ist dasselbe wie beim Senden, nur rückwärts.</li>
+    <li><b>Ferritstab oder Rahmen (Mittelwelle):</b> Hier nutzt man das magnetische Feld. Es durchsetzt eine Spule und ändert sich ständig – und ein Magnetfeld, das sich ändert, erzeugt in einer Spule eine Spannung (Induktion, wie beim Trafo oder Fahrraddynamo).</li>
+  </ul>
+  <p>In beiden Fällen kommt dasselbe heraus: eine winzige Wechselspannung mit genau der Frequenz und genau den Frequenzschwankungen, die der Sender hineingesteckt hat. Als Faustformel für einen kurzen Stab: <code>U ≈ E · h / 2</code>. Bei einer Feldstärke von 0,5 mV/m (das sind die 54 dBµV/m, die in 3 m Abstand höchstens erlaubt sind) und 60 cm Stab sind das rund 150 µV – ein Zehntausendstel einer Batteriespannung.</p>
+  <p class="klein">Deshalb steht das Radio direkt auf dem Sockel: Dort ist das Feld am stärksten, und der schwache Sender reicht.</p>
+</div>
+<div class="karte">
+  <h3>Was das Radio mit der Spannung macht</h3>
+  <div class="kette"><span>Antenne</span><i>→</i><span>Schwingkreis</span><i>→</i><span>Mischer</span><i>→</i><span>Verstärker + Begrenzer</span><i>→</i><span>Demodulator</span><i>→</i><span>Tonverstärker</span><i>→</i><span>Lautsprecher</span></div>
+  <ol>
+    <li><b>Auswählen:</b> An der Antenne liegen alle Sender gleichzeitig an. Ein Schwingkreis aus Spule und Kondensator schwingt nur bei seiner eigenen Frequenz mit (dieselbe Formel wie bei L1 in Station 3). Mit dem Drehknopf verstellst du den Kondensator und damit die Frequenz.</li>
+    <li><b>Umsetzen:</b> Die meisten Radios mischen den gewählten Sender auf eine feste Zwischenfrequenz von 10,7 MHz herunter. Dort lässt sich einfacher und schärfer filtern und verstärken, weil die Filter nicht mehr mitgestimmt werden müssen.</li>
+    <li><b>Verstärken und begrenzen:</b> Aus Mikrovolt werden Volt. Dabei wird die Welle oben und unten abgeschnitten – Störungen in der Höhe sind damit weg, die Frequenz bleibt.</li>
+    <li><b>Demodulieren:</b> Eine Schaltung, deren Ausgangsspannung von der Frequenz abhängt: Welle enger → Spannung rauf, Welle weiter → Spannung runter. Das Ergebnis ist wieder der Ton. In alten Radios macht das meist ein Ratiodetektor mit zwei Dioden und einem abgestimmten Übertrager.</li>
+    <li><b>Höhen absenken:</b> Der Sender hat die hohen Töne angehoben (Preemphasis), das Radio senkt sie wieder ab – und das Rauschen gleich mit.</li>
+    <li><b>Hörbar machen:</b> Der Tonverstärker liefert Strom für die Schwingspule des Lautsprechers. Sie sitzt in einem Magneten, bewegt die Membran, und die Membran bewegt die Luft.</li>
+  </ol>
+  <p class="klein">So arbeiten UKW-Radios im Allgemeinen. Wie das Ingelen-Radio im Einzelnen aufgebaut ist, habe ich nicht nachgesehen.</p>
+</div>
+
+<h2 id="s7">7 · Verstanden? Neun Fragen zum Anklicken</h2>
 <div id="quiz"></div>
-<div class="karte"><b id="punkte">0 von 6 richtig</b></div>
+<div class="karte"><b id="punkte">0 von 9 richtig</b></div>
 
 </main>
 <script>
@@ -356,16 +423,43 @@ function zeichneFm() {
   const c = $('fm'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 260;
   if (c.width !== Math.round(w * r)) { c.width = w * r; c.height = h * r; }
   const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px system-ui, sans-serif'; g.lineJoin = 'round';
-  const hub = +$('hub').value / 100, u = x => x / 520 - t * 0.12;
-  g.fillStyle = F.creme; g.fillText('Ton', 10, 18); g.fillText('Funkwelle (zur Anschauung stark gedehnt)', 10, 128);
+  const hub = +$('hub').value / 100, u = x => x / 520 - t * 0.12, am = $('art').value === 'am', st = $('stoer').checked;
+  const ton = x => hub * Math.sin(2 * Math.PI * u(x));
+  const zupf = x => st ? 0.45 * Math.sin(x * 0.13 + t * 2.1) * Math.sin(x * 0.031 + 1) + (Math.sin(x * 0.047 + t * 1.3) > 0.94 ? 0.8 : 0) : 0;
+  g.fillStyle = F.creme; g.fillText('Ton', 10, 18);
+  g.fillText(am ? 'Funkwelle AM: die Höhe folgt dem Ton' : 'Funkwelle FM: die Höhe bleibt, die Abstände ändern sich', 10, 118);
   g.strokeStyle = '#A9BC92'; g.lineWidth = 3; g.beginPath();
-  for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 62 - 34 * hub * Math.sin(2 * Math.PI * u(x)));
+  for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 62 - 34 * ton(x));
   g.stroke();
   g.strokeStyle = F.gold; g.lineWidth = 2; g.beginPath();
-  for (let x = 0; x <= w; x += 1) g[x ? 'lineTo' : 'moveTo'](x, 190 - 48 * Math.sin(2 * Math.PI * x / 26 - 9 * hub * Math.cos(2 * Math.PI * u(x))));
+  for (let x = 0; x <= w; x += 1) {
+    const y = am ? 34 * (1 + 0.7 * ton(x) + 0.6 * zupf(x)) * Math.sin(2 * Math.PI * x / 14)
+                 : 34 * (1 + zupf(x)) * Math.sin(2 * Math.PI * x / 26 - 9 * hub * Math.cos(2 * Math.PI * u(x)));
+    g[x ? 'lineTo' : 'moveTo'](x, 190 - y);
+  }
   g.stroke();
+  if (am) { g.strokeStyle = '#A9BC92'; g.lineWidth = 1.5; g.beginPath();
+    for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 190 - 34 * (1 + 0.7 * ton(x) + 0.6 * zupf(x)));
+    g.stroke(); }
+  if (st) { g.fillStyle = '#E0705A'; g.fillText(am ? 'Störung steckt in der Hüllkurve – man hört sie' : 'Störung nur in der Höhe – wird abgeschnitten', 10, 252); }
 }
-(function schleife() { zeichneFm(); requestAnimationFrame(schleife); })();
+// Daempfung wirkt auf die Hoehe, nicht auf die Frequenz
+function zeichneDaempf() {
+  const c = $('daempf'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 230;
+  if (c.width !== Math.round(w * r)) { c.width = w * r; c.height = h * r; }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px system-ui, sans-serif'; g.lineJoin = 'round';
+  const db = +$('dstufe').value, k = Math.pow(10, -db / 20), mitte = w / 2, u = x => x / 520 - t * 0.12;
+  const welle = x => Math.sin(2 * Math.PI * x / 26 - 7 * Math.cos(2 * Math.PI * u(x)));
+  g.strokeStyle = F.gold; g.lineWidth = 2;
+  g.beginPath(); for (let x = 0; x <= mitte - 46; x += 1) g[x ? 'lineTo' : 'moveTo'](x, 120 - 70 * welle(x)); g.stroke();
+  g.beginPath(); for (let x = mitte + 46; x <= w; x += 1) g[x > mitte + 46 ? 'lineTo' : 'moveTo'](x, 120 - Math.max(0.6, 70 * k) * welle(x)); g.stroke();
+  g.strokeStyle = F.creme; g.lineWidth = 1.5; g.strokeRect(mitte - 40, 92, 80, 56);
+  g.fillStyle = F.creme; g.textAlign = 'center'; g.fillText('Pi-Glied', mitte, 116); g.fillText(db + ' dB', mitte, 134);
+  g.textAlign = 'left'; g.fillText('vom Sender', 10, 18);
+  g.textAlign = 'right'; g.fillText('zur Antenne: Spannung ' + (100 * k).toLocaleString('de-AT', { maximumFractionDigits: 1 }) + ' %, Leistung ' + (100 * k * k).toLocaleString('de-AT', { maximumFractionDigits: 2 }) + ' %', w - 10, 18);
+  g.fillText('Abstände gleich – Höhe kleiner', w - 10, 222); g.textAlign = 'left';
+}
+(function schleife() { zeichneDaempf(); zeichneFm(); requestAnimationFrame(schleife); })();
 
 // Fragen
 const FRAGEN = [
@@ -381,6 +475,12 @@ const FRAGEN = [
    'dB addieren sich: 30 dB. Je 10 dB ist ein Zehntel, also 1/10 · 1/10 · 1/10 = 1/1000.'],
   ['Warum ist die UKW-Antenne keine Leiterbahn auf der Platine?', ['weil Leiterbahnen keinen Strom leiten', 'weil die Platine viel kleiner als die Wellenlänge ist und die Massefläche direkt darunter liegt', 'weil das verboten ist'], 1,
    'Eine Bahn 1,6 mm über der Massefläche ist eine Leitung, keine Antenne. Beim ESP32 geht es, weil dort λ/4 nur 31 mm lang ist.'],
+  ['Wozu braucht UKW die Amplitude überhaupt noch?', ['sie trägt die Musik', 'sie bestimmt Stärke und Reichweite, trägt aber keine Musik', 'für gar nichts'], 1,
+   'Ohne Amplitude gäbe es keine Welle. Sie muss nur groß genug sein; Störungen in der Höhe schneidet der Begrenzer im Radio ab.'],
+  ['Wie entsteht in der Stabantenne des Radios wieder eine Spannung?', ['das Feld der Welle schiebt die Elektronen im Stab hin und her', 'der Stab wird warm', 'durch die Batterie des Radios'], 0,
+   'Das elektrische Feld bewegt die Elektronen im Metall – Senden rückwärts. Ein Ferritstab nutzt stattdessen das magnetische Feld (Induktion).'],
+  ['Was verändert das Dämpfungsglied an der Funkwelle?', ['die Frequenz – die Musik wird tiefer', 'die Amplitude – die Welle wird schwächer, die Musik bleibt gleich', 'beides'], 1,
+   'Widerstände teilen nur die Spannung herunter. Die Frequenz bleibt unberührt; bei 20 dB bleiben 10 % der Spannung und 1 % der Leistung.'],
 ];
 let richtig = 0;
 FRAGEN.forEach(([frage, antworten, loesung, erkl], n) => {
