@@ -6,6 +6,8 @@ Musik vom Handy streamen – und das alte Röhren- oder Kofferradio spielt sie �
 RetroWelle ist ein flacher Sockel, auf den das Radio gestellt wird. Innen sitzt eine Platine, die Musik über
 WLAN, AirPlay oder Bluetooth empfängt und als kleinen UKW-Stereosender wieder abstrahlt. Am Radio wird nichts umgebaut.
 
+**Projektseite mit 3D-Ansicht von Sockel und Platine:** https://the-kra.github.io/RetroWelle/
+
 ```
 Handy ──WLAN / AirPlay / Bluetooth──> ESP32 ──I2S──> PCM5102A ──Audio──> QN8027 ──UKW 87,5–108 MHz──> altes Radio
 ```
