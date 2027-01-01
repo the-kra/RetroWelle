@@ -372,15 +372,18 @@
 <h2>5 · Antenne in 3D</h2>
 <div class="zwei">
   <div class="karte">
-    <model-viewer src="antenne.glb" camera-controls camera-orbit="-35deg 62deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockel ohne Oberteil mit Antennendraht und Radio">
+    <model-viewer src="antenne.glb" camera-controls camera-orbit="-30deg 55deg 0.34m" min-camera-orbit="auto auto 0.08m" camera-target="-0.01m 0.012m -0.008m" shadow-intensity="0.8" exposure="1.1" alt="Sockel ohne Oberteil mit Platine und Antennendraht">
       <div class="marke" slot="hotspot-j5" data-position="0.0225 0.012 -0.0285" data-normal="0 1 0">J5: hier einlöten</div>
       <div class="marke" slot="hotspot-draht" data-position="-0.02 0.0225 0.0297" data-normal="0 1 0">Antennendraht</div>
     </model-viewer>
-    <h3>Draht unter dem Radio</h3>
-    <p class="klein">Oberteil weggelassen. Rot der Draht: vom Lötpunkt hoch, nach vorne und in der Rinne entlang. Das Radio steht im Betrieb auf dem Oberteil, 2–3 mm über dem Draht.</p>
+    <h3>Der Draht im Sockel</h3>
+    <p class="klein">Oberteil und Radio weggelassen, damit man den Draht sieht. Rot der Draht: vom Lötpunkt hoch, nach vorne und in der Rinne entlang. Das Radio steht im Betrieb auf dem Oberteil, 2–3 mm über dem Draht.</p>
   </div>
   <div class="karte">
-    <model-viewer src="platine.glb" camera-controls camera-orbit="20deg 45deg auto" shadow-intensity="0.8" exposure="1.0" alt="Platine"></model-viewer>
+    <model-viewer src="platine.glb" camera-controls camera-orbit="20deg 45deg auto" shadow-intensity="0.8" exposure="1.0" alt="Platine mit Lötauge J5, Messbuchse J6 und Dämpfungsschaltern">
+      <div class="marke" slot="hotspot-pj5" data-position="0.1665 0.002 0.1035" data-normal="0 1 0">J5: Draht hier einlöten</div>
+      <div class="marke" slot="hotspot-psw" data-position="0.176 0.004 0.1135" data-normal="0 1 0">Dämpfung 10 / 20 dB</div>
+    </model-viewer>
     <h3>Die Platine</h3>
     <p class="klein">Rechts in der Mitte das gelbe Lötauge „ANT“ (J5), daneben die Messbuchse J6. Darunter die zwei Schiebeschalter für die Dämpfung. Links das ESP32-Modul mit seiner eigenen Antenne am Platinenrand.</p>
   </div>

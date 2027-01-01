@@ -121,7 +121,7 @@ def main():
     glb(sockel_teile(hub_ober=60.0, hub_platine=22.0, draht=True), DOCS / "explosion.glb")
     # Antenne erklaert: Sockel ohne Oberteil, Draht sichtbar, Radio an seinem Platz darueber
     ohne = [t for t in sockel_teile(draht=True) if t[0] in ("boden", "platine", "antennendraht")]
-    glb(ohne + radio(H), DOCS / "antenne.glb")
+    glb(ohne, DOCS / "antenne.glb")          # ohne Radio: sonst verdeckt es Draht und Loetpunkt
     bild = so.OUT / "mit_radio.png"
     so.vorschau([(m, f) for _, m, f in komplett], bild, azim=-66, elev=14, titel="")
     shutil.copy(bild, DOCS / "mit_radio.png")
