@@ -281,6 +281,41 @@
   <p class="klein">Die zweite Antenne auf der Platine gehört dem ESP32: die gezackte Leiterbahn am Rand des Moduls. Sie arbeitet bei 2,4 GHz für WLAN und Bluetooth. Dort ist eine Viertelwelle nur 31 mm lang und passt als Leiterbahn aufs Modul. Links davon ist die Platine frei von Kupfer, damit sie strahlen kann.</p>
 </div>
 
+<h2>5 · Die Welle auf dem Stab: warum 85 cm – und warum 15 cm reichen</h2>
+<div class="karte">
+  <canvas id="stab" height="300"></canvas>
+  <div class="leiste">
+    <label>Drahtlänge <input id="slen" type="range" min="5" max="85" value="15"> <b id="slenwert">15 cm</b></label>
+  </div>
+  <p class="klein">Vereinfachtes Bild: dünner, gerader Draht über einer idealen Massefläche. Gestrichelt ist die Viertelwelle als Maßstab, kräftig das Stück, das der Draht davon nutzt.</p>
+  <h3>Was man sieht</h3>
+  <ul>
+    <li><b>Am offenen Ende kann kein Strom fließen</b> – dort ist Schluss. Der Strom ist dort null, die Spannung am größten. Das ist die feste Randbedingung, von der alles ausgeht.</li>
+    <li><b>Vom Ende zurück</b> folgt der Strom einem Stück Sinuswelle: Je weiter weg vom Ende, desto größer. Nach einer Viertelwelle ist er am Höchstwert und die Spannung bei null.</li>
+    <li><b>Ist der Draht genau eine Viertelwelle lang</b>, liegt dieser Punkt am Fußpunkt, also dort, wo der Sender einspeist: viel Strom bei wenig Spannung. Der Draht ist in <b>Resonanz</b>, wie eine Saite oder Orgelpfeife in der passenden Länge, und nimmt die Leistung bereitwillig auf.</li>
+  </ul>
+  <h3>So wird die Länge berechnet</h3>
+  <p><code>λ = c / f = 299 792 458 m/s ÷ 87 900 000 Hz ≈ 3,41 m</code><br>
+     <code>l = λ / 4 ≈ 0,85 m</code></p>
+  <p>In der Praxis schneidet man den Draht rund 5 % kürzer (etwa 81 cm), weil die Welle auf einem Draht mit Dicke und Isolierung etwas langsamer läuft als im freien Raum. Ein Dipol aus zwei Viertelwellen (zusammen λ/2 ≈ 1,7 m) braucht keine Massefläche; die Viertelwelle nutzt die Masse als zweite Hälfte.</p>
+  <h3>Warum funktioniert ein kurzes Stück trotzdem?</h3>
+  <ul>
+    <li><b>Jede Länge strahlt.</b> Auch im 15-cm-Draht pendeln Ladungen, also gibt es Strom, Spannung und beide Felder. Es ist nur ein kleines Stück der Welle: Am Fußpunkt fließen rund 27 % des Stroms, den die Viertelwelle dort hätte, dafür liegt fast die volle Spannung an.</li>
+    <li><b>Der Sender wird die Leistung schlecht los.</b> Der Anteil, der wirklich abgestrahlt wird, steckt im Strahlungswiderstand. Für einen kurzen Draht gilt näherungsweise <code>R<sub>s</sub> ≈ 395 Ω · (l / λ)²</code>: bei 15 cm rund 0,8 Ω, bei der Viertelwelle rund 36 Ω. Dazu wirkt der kurze Draht wie ein kleiner Kondensator. Der Sender mit seinen 50 Ω passt dazu schlecht, das meiste wird nicht abgegeben.</li>
+    <li><b>Unterm Strich</b> rechnet das Messlabor mit rund 40 dB weniger als bei 85 cm, also etwa einem Zehntausendstel der Leistung. Gemessen ist das nicht.</li>
+    <li><b>Hier ist das erwünscht:</b> Das Radio steht wenige Zentimeter über dem Draht, und mehr als 50 nW ERP sind ohnehin nicht erlaubt. Eine gute Antenne würde nur mehr Dämpfung nötig machen.</li>
+  </ul>
+  <h3>Was heißt ERP?</h3>
+  <p><b>ERP</b> steht für <i>Effective Radiated Power</i>, auf Deutsch effektive Strahlungsleistung. Gemeint ist nicht die Leistung, die der Sender-IC abgibt, sondern das, was in der stärksten Richtung tatsächlich als Funkwelle hinausgeht, verglichen mit einer Bezugsantenne:</p>
+  <p><code>ERP = Leistung am Antennenfuß × Gewinn der Antenne gegenüber einem Halbwellendipol</code></p>
+  <ul>
+    <li>Eine Antenne, die so gut strahlt wie ein Halbwellendipol, hat den Gewinn 1: ERP = eingespeiste Leistung.</li>
+    <li>Eine schlechte Antenne wie der kurze Draht hat einen Gewinn weit unter 1: Die ERP ist viel kleiner als die eingespeiste Leistung. Beispiel aus dem Messlabor, ohne Dämpfung: 4,37 µW am Draht ergeben gerechnet nur rund 0,37 nW ERP.</li>
+    <li>Eine Richtantenne hat einen Gewinn über 1: Die ERP ist größer als die eingespeiste Leistung, weil die Antenne sie in eine Richtung bündelt.</li>
+  </ul>
+  <p class="klein">Grenzwerte werden als ERP angegeben, weil es für Störungen bei anderen nur darauf ankommt, was draußen ankommt – nicht darauf, wie gut oder schlecht Sender und Antenne gebaut sind. Verwandt ist EIRP: dieselbe Idee, aber bezogen auf einen gedachten Kugelstrahler; der Zahlenwert ist um den Faktor 1,64 (2,15 dB) größer.</p>
+</div>
+
 <h2>5 · Antenne bauen</h2>
 <div class="zwei">
   <div class="karte">
@@ -388,7 +423,7 @@
   <p class="klein">So arbeiten UKW-Radios im Allgemeinen. Wie das Ingelen-Radio im Einzelnen aufgebaut ist, habe ich nicht nachgesehen.</p>
 </div>
 
-<h2 id="s7">7 · Verstanden? Elf Fragen zum Anklicken</h2>
+<h2 id="s7">7 · Verstanden? Zwölf Fragen zum Anklicken</h2>
 <div id="quiz"></div>
 <div class="karte"><b id="punkte">0 von 11 richtig</b></div>
 
@@ -522,7 +557,43 @@ function zeichneDaempf() {
   g.textAlign = 'right'; g.fillText('zur Antenne: Spannung ' + (100 * k).toLocaleString('de-AT', { maximumFractionDigits: 1 }) + ' %, Leistung ' + (100 * k * k).toLocaleString('de-AT', { maximumFractionDigits: 2 }) + ' %', w - 10, 18);
   g.fillText('Abstände gleich – Höhe kleiner', w - 10, 222); g.textAlign = 'left';
 }
-(function schleife() { zeichneFenster(); zeichneDaempf(); zeichneFm(); requestAnimationFrame(schleife); })();
+// Stehende Welle auf dem Draht: Strom und Spannung, gemessen vom offenen Ende
+function zeichneStab() {
+  const c = $('stab'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 300;
+  if (c.width !== Math.round(w * r)) { c.width = w * r; c.height = h * r; }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px system-ui, sans-serif'; g.lineJoin = 'round';
+  const L = +$('slen').value, lam = 341, q = lam / 4, k = 2 * Math.PI / lam, xr = w - 24, xl = 24, sk = (xr - xl) / q, y0 = 160, A = 80, xf = xr - L * sk;
+  const blau = '#78AADC', ph = t * 3;
+  $('slenwert').textContent = L + ' cm';
+  g.setLineDash([5, 5]); g.strokeStyle = F.grau; g.lineWidth = 1.5;
+  for (const vz of [1, -1]) { g.beginPath(); for (let d = 0; d <= q; d += 0.5) g[d ? 'lineTo' : 'moveTo'](xr - d * sk, y0 - vz * A * Math.sin(k * d)); g.stroke(); }
+  g.setLineDash([]);
+  g.globalAlpha = 0.5; g.strokeStyle = F.gold; g.lineWidth = 2;      // Huellkurve des Stroms auf dem Draht
+  for (const vz of [1, -1]) { g.beginPath(); for (let d = 0; d <= L; d += 0.5) g[d ? 'lineTo' : 'moveTo'](xr - d * sk, y0 - vz * A * Math.sin(k * d)); g.stroke(); }
+  g.globalAlpha = 1;
+  g.fillStyle = 'rgba(200,164,82,.28)'; g.beginPath(); g.moveTo(xr, y0);
+  for (let d = 0; d <= L; d += 0.5) g.lineTo(xr - d * sk, y0 - A * Math.sin(k * d) * Math.cos(ph));
+  g.lineTo(xf, y0); g.closePath(); g.fill();
+  g.strokeStyle = F.gold; g.lineWidth = 2.5; g.beginPath();
+  for (let d = 0; d <= L; d += 0.5) g[d ? 'lineTo' : 'moveTo'](xr - d * sk, y0 - A * Math.sin(k * d) * Math.cos(ph));
+  g.stroke();
+  g.strokeStyle = blau; g.lineWidth = 2; g.beginPath();
+  for (let d = 0; d <= L; d += 0.5) g[d ? 'lineTo' : 'moveTo'](xr - d * sk, y0 - A * Math.cos(k * d) * Math.sin(ph));
+  g.stroke();
+  g.strokeStyle = F.rot; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(xf, y0); g.lineTo(xr, y0); g.stroke(); g.lineCap = 'butt';
+  g.fillStyle = F.dunkelgruen; g.fillRect(xf - 12, y0 - 9, 12, 18);
+  g.fillStyle = F.creme; g.textAlign = xf < 90 ? 'left' : 'center';
+  g.fillText('Fußpunkt (Sender)', xf < 90 ? 6 : xf - 6, y0 + 112);
+  g.strokeStyle = F.grau; g.lineWidth = 1; g.beginPath(); g.moveTo(xf - 6, y0 + 12); g.lineTo(xf - 6, y0 + 98); g.stroke();
+  g.textAlign = 'right'; g.fillText('offenes Ende', w - 6, y0 + 112);
+  g.textAlign = 'left'; g.fillStyle = F.grau; g.fillText('← Viertelwelle λ/4 = 85 cm (ganze Welle: 3,41 m) →', xl, y0 + 132);
+  g.fillStyle = F.gold; g.fillText('Strom', 10, 16);
+  g.fillStyle = blau; g.fillText('Spannung', 58, 16);
+  g.fillStyle = F.creme; g.textAlign = 'right';
+  g.fillText('Draht = ' + (100 * L / q).toFixed(0) + ' % von λ/4 · Strom am Fußpunkt ' + (100 * Math.sin(k * L)).toFixed(0) + ' %', w - 10, 36);
+  g.textAlign = 'left';
+}
+(function schleife() { zeichneFenster(); zeichneDaempf(); zeichneFm(); zeichneStab(); requestAnimationFrame(schleife); })();
 
 // Fragen
 const FRAGEN = [
@@ -548,6 +619,8 @@ const FRAGEN = [
    'Die Regelschleife (PLL) teilt die Oszillatorfrequenz herunter, vergleicht sie mit dem Quarz und regelt nach. Welche Frequenz, sagt der ESP32 als Kanalnummer.'],
   ['Die Frequenz pendelt bei FM. Warum empfängt ein fest eingestelltes Radio den Sender trotzdem?', ['es dreht automatisch am Knopf mit', 'es hört auf ein Fenster von rund 200 kHz, und der Sender pendelt nur ±75 kHz um die Mitte', 'gar nicht – deshalb rauscht es'], 1,
    'Eingestellt wird die Mitte. Das Pendeln innerhalb des Fensters ist genau das, was der Demodulator als Musik ausgibt.'],
+  ['Was gibt die ERP an?', ['die Leistung, die der Sender-IC abgibt', 'die Leistung, die ein Halbwellendipol bräuchte, um in der Hauptrichtung gleich stark zu strahlen', 'den Stromverbrauch des Geräts'], 1,
+   'ERP = eingespeiste Leistung × Antennengewinn gegenüber dem Dipol. Beim kurzen Draht ist sie viel kleiner als die Leistung am Antennenfuß.'],
 ];
 let richtig = 0;
 FRAGEN.forEach(([frage, antworten, loesung, erkl], n) => {
