@@ -100,10 +100,10 @@
   </div>
   <p class="klein">Stark verlangsamt und nicht maßstäblich: In Wirklichkeit wechselt der Strom im Draht 87,9 Millionen Mal pro Sekunde, und eine Welle ist 3,41 m lang – viel größer als das ganze Gerät.</p>
   <ol>
-    <li><b>Der Sender-IC</b> (QN8027) erzeugt eine Wechselspannung mit 87,9 MHz, deren Frequenz im Takt der Musik leicht schwankt.</li>
-    <li><b>Im Draht</b> schiebt diese Spannung Ladungen hin und her. Am offenen Ende kann kein Strom fließen, dort ist dafür die Spannung am größten.</li>
-    <li><b>Um den Draht</b> entsteht ein elektrisches Wechselfeld. Ganz nah am Draht (Nahfeld) ist es am stärksten – dort steht das Radio.</li>
-    <li><b>Die Antenne des Radios</b> steht in diesem Feld. In ihr entsteht dieselbe Wechselspannung noch einmal, nur viel kleiner. Das Radio behandelt sie wie einen normalen Sender.</li>
+    <li><b>Der Sender-IC</b> (QN8027) erzeugt eine Wechselspannung mit 87,9 MHz (Träger), deren Frequenz im Takt der Musik leicht schwankt.</li>
+    <li><b>Im Draht</b> schiebt diese Spannung Ladungen hin und her – es fließt ein Wechselstrom. Am Fußpunkt ist der Strom am größten; am offenen Ende kann keiner fließen, dort ist dafür die Spannung am größten.</li>
+    <li><b>Um den Draht</b> entstehen zwei Wechselfelder: Die Spannung (die Ladungen am Draht) erzeugt ein <b>elektrisches</b> Feld, der Strom ein <b>magnetisches</b>. Weil sich beide ständig ändern, erzeugt jedes das andere immer wieder neu – so lösen sie sich vom Draht und wandern gemeinsam als Funkwelle davon. Ganz nah am Draht (Nahfeld) sind sie am stärksten – dort steht das Radio.</li>
+    <li><b>Die Antenne des Radios</b> steht in diesen Feldern. Das elektrische Feld schiebt die Elektronen im Stab hin und her: Es fließt wieder ein Wechselstrom, und am Fuß der Antenne entsteht dieselbe Wechselspannung noch einmal, nur viel kleiner. Das Radio behandelt sie wie einen normalen Sender.</li>
   </ol>
 </div>
 
@@ -111,8 +111,8 @@
 <div class="karte">
   <div class="kette"><span>Quarz Y1<br>24 MHz fest</span><i>→</i><span>Vergleicher</span><i>→</i><span>Oszillator<br>verstellbar</span><i>→</i><span>87,9 MHz<br>zur Endstufe</span><i>↺</i><span>Teiler<br>zurück zum Vergleicher</span></div>
   <ol>
-    <li><b>Der Quarz Y1</b> schwingt mit 24 MHz – sehr genau, aber eben nur mit dieser einen Frequenz.</li>
-    <li><b>Ein zweiter Oszillator im Sender-IC</b> erzeugt die eigentliche Sendefrequenz. Er lässt sich über eine Spannung verstimmen, ist für sich allein aber ungenau und würde wandern.</li>
+    <li><b>Der Quarz Y1</b> sitzt außen am Sender-IC und schwingt mit 24 MHz – sehr genau, aber eben nur mit dieser einen Frequenz. Der Verstärker, der ihn am Schwingen hält, steckt im IC. Gesendet wird diese Schwingung nie: Sie ist nur der Taktgeber.</li>
+    <li><b>Ein zweiter Oszillator im Sender-IC</b> erzeugt die eigentliche Sendefrequenz, also den <b>Träger</b>. Seine Spule und sein Kondensator sitzen mit auf dem Chip. Er lässt sich über eine Spannung verstimmen, ist für sich allein aber ungenau und würde wandern.</li>
     <li><b>Die Regelschleife (PLL)</b> verbindet beide: Sie teilt die Frequenz des Oszillators durch eine einstellbare Zahl, vergleicht das Ergebnis mit dem Quarztakt und regelt nach, bis beides zusammenpasst. Andere Teilerzahl, andere Sendefrequenz – aber immer so genau wie der Quarz.</li>
     <li><b>Eingestellt wird per Programm:</b> Der ESP32 schreibt über I²C eine Kanalnummer in zwei Register des QN8027:<br>
       <code>f = 76 MHz + Kanal · 0,05 MHz</code> – Kanal 238 ergibt 87,9 MHz.</li>
@@ -121,20 +121,27 @@
   <p class="klein">Einen Drehkondensator oder Trimmer wie in alten Sendern gibt es hier nicht: Die Frequenz ist eine Zahl. Wie der QN8027 die Musik intern in die Regelschleife einspeist, steht nicht im ausgewerteten Teil des Datenblatts; üblich ist, dass die Schleife nur den Mittelwert festhält und das schnelle Pendeln durch die Musik durchlässt.</p>
 </div>
 
-<h2>2 · Vom Ton zur Funkwelle: die Modulation</h2>
+<h2>2 · Träger + Musik = gesendete Welle: die Modulation</h2>
 <div class="karte">
-  <canvas id="fm" height="260"></canvas>
+  <p>Drei Dinge muss man auseinanderhalten – die Zeichnung zeigt sie untereinander:</p>
+  <ol>
+    <li><b>Der Träger</b> ist die gleichmäßige, schnelle Schwingung aus dem Oszillator (87,9 MHz). Für sich allein enthält er nichts.</li>
+    <li><b>Die Musik</b> ist eine langsame Spannung vom Wandler (DAC), höchstens 15 000 Schwingungen pro Sekunde. Hier als ein einzelner Ton gezeichnet.</li>
+    <li><b>Die gesendete Welle</b> ist der Träger, nachdem die Musik ihn verändert hat. Nur sie geht zur Antenne; in der Luft heißt sie Funkwelle.</li>
+  </ol>
+  <canvas id="fm" height="372"></canvas>
   <div class="leiste">
     <label>Art <select id="art"><option value="fm" selected>FM – wie UKW</option><option value="am">AM – wie Mittelwelle</option></select></label>
     <label>Lautstärke der Musik <input id="hub" type="range" min="0" max="100" value="70"></label>
     <label><input id="stoer" type="checkbox"> Störungen dazu</label>
   </div>
-  <p><b>Modulation</b> heißt: Man verändert eine schnelle Welle im Takt eines langsamen Signals, damit sie dieses Signal mitnimmt. Die schnelle Welle heißt Träger. An einem Träger kann man zwei Dinge verstellen:</p>
+  <p><b>Modulation</b> heißt: Die Musik verändert den Träger, damit er sie mitnimmt. An einem Träger kann man zwei Dinge verstellen:</p>
   <ul>
     <li><b>die Höhe (Amplitude)</b> – das ist Amplitudenmodulation, AM. So arbeiten Mittel- und Langwelle.</li>
     <li><b>die Frequenz</b> – das ist Frequenzmodulation, FM. So arbeitet UKW: Die Wellen liegen mal <b>enger</b>, mal <b>weiter</b>, die Höhe bleibt gleich.</li>
   </ul>
-  <p>Bei FM verschiebt ein lauter Ton die Frequenz stärker (höchstens ±75 kHz um 87,9 MHz), ein hoher Ton verschiebt sie schneller. Mit dem Umschalter oben siehst du den Unterschied zu AM.</p>
+  <p>Bei FM gilt: Steht die Spannung der Musik gerade oben, schwingt der Träger schneller (Wellen enger), steht sie unten, schwingt er langsamer (Wellen weiter). Ein lauter Ton verschiebt die Frequenz stärker (höchstens ±75 kHz um 87,9 MHz), ein hoher Ton verschiebt sie schneller. Mit dem Umschalter oben siehst du den Unterschied zu AM.</p>
+  <p class="klein">Die Zeichnung übertreibt stark, damit man etwas sieht: In Wirklichkeit macht der Träger rund 88 000 Schwingungen, während ein 1-kHz-Ton einmal schwingt, und er verschiebt sich um weniger als ein Tausendstel.</p>
   <h3>Und die Amplitude – ist die bei UKW egal?</h3>
   <p>Fast. Sie trägt <b>keine Musik</b>, aber ganz ohne geht es nicht:</p>
   <ul>
@@ -183,7 +190,7 @@
   <h3>Wozu braucht man das hier überhaupt?</h3>
   <p>Der Sender-IC kann mehr Leistung abgeben, als ein privater UKW-Sender abstrahlen darf (50 nW ERP). Die Endstufe lässt sich per Programm nur bis zu einer untersten Stufe herunterdrehen. Was dann noch zu viel ist, muss <b>zwischen Sender und Antenne</b> weg – dafür sitzt dort ein Dämpfungsglied. Es macht aus der Leistung vor der Antenne gezielt Wärme.</p>
   <h3>Ist das ein Filter?</h3>
-  <p>Nein, und die Verwechslung liegt nahe. Ein <b>Filter</b> behandelt Frequenzen unterschiedlich (lässt 87,9 MHz durch, sperrt 176 MHz) und braucht dafür Spulen und Kondensatoren. Ein <b>Dämpfungsglied</b> besteht nur aus Widerständen und macht <b>alle Frequenzen gleich viel leiser</b>. Es gibt auch Pi-Filter, die genauso aussehen – dort sind die Querglieder Kondensatoren und das Längsglied eine Spule. Das Filtern erledigt in dieser Schaltung der Schwingkreis mit L1 aus Station 3.</p>
+  <p>Nein, und die Verwechslung liegt nahe. Ein <b>Filter</b> behandelt Frequenzen unterschiedlich (lässt 87,9 MHz durch, sperrt 176 MHz). Dafür braucht es Bauteile, deren Widerstand von der Frequenz abhängt, also Kondensatoren oder Spulen: als RC-Glied oder als LC-Filter (beides passiv) oder zusätzlich mit einem Verstärker (aktives Filter). Ein <b>Dämpfungsglied</b> besteht nur aus Widerständen, ist passiv und macht <b>alle Frequenzen gleich viel schwächer</b> – ein Widerstand hat bei jeder Frequenz denselben Wert. Es gibt auch Pi-Filter, die genauso aussehen – dort sind die Querglieder Kondensatoren und das Längsglied eine Spule. Das Filtern erledigt in dieser Schaltung der Schwingkreis mit L1 aus Station 3.</p>
   <h3>Warum nicht einfach ein Widerstand in Reihe?</h3>
   <p>Ein einzelner Längswiderstand würde auch dämpfen, aber der Sender sähe dann nicht mehr 50 Ω, sondern mehr – und wie viel gedämpft wird, hinge davon ab, was dahinter hängt. Das Pi-Glied zeigt nach <b>beiden Seiten 50 Ω</b> und dämpft um einen festen, berechenbaren Wert. Deshalb kann man mehrere hintereinanderschalten und einfach die dB addieren, und das Messgerät an J6 zeigt verlässliche Werte.</p>
 </div>
@@ -344,9 +351,10 @@
   </div>
 </div>
 
-<h2 id="s6">6 · Empfang: Vom Feld zurück zum Ton</h2>
+<h2 id="s6">6 · Empfang: Von den Feldern zurück zur Musik</h2>
 <div class="karte">
-  <h3>Wie wird aus dem Feld wieder Strom und Spannung?</h3>
+  <h3>Wie wird aus den Feldern wieder Strom und Spannung?</h3>
+  <p>Die ganze Strecke in einem Satz: <b>Strom und Spannung im Sendedraht → elektrisches und magnetisches Feld in der Luft → Strom und Spannung in der Empfangsantenne.</b> „Spannung wird Feld wird Spannung“ ist also nur die halbe Wahrheit – der Strom und das Magnetfeld gehören immer dazu.</p>
   <p>Eine Funkwelle besteht aus zwei Feldern, die zusammengehören und gemeinsam wandern: einem <b>elektrischen</b> und einem <b>magnetischen</b>. Beide wechseln 87,9 Millionen Mal pro Sekunde die Richtung. Eine Antenne kann an jedem der beiden Felder „anfassen“:</p>
   <ul>
     <li><b>Stabantenne (UKW):</b> Das elektrische Feld zeigt längs des Stabs und schiebt die Elektronen im Metall hin und her. Zwischen Stab und Gerätemasse entsteht eine Wechselspannung, und es fließt ein kleiner Wechselstrom. Das ist dasselbe wie beim Senden, nur rückwärts.</li>
@@ -373,7 +381,7 @@
     <li><b>Auswählen:</b> An der Antenne liegen alle Sender gleichzeitig an. Ein Schwingkreis aus Spule und Kondensator schwingt nur bei seiner eigenen Frequenz mit (dieselbe Formel wie bei L1 in Station 3). Mit dem Drehknopf verstellst du den Kondensator und damit die Frequenz.</li>
     <li><b>Umsetzen:</b> Die meisten Radios mischen den gewählten Sender auf eine feste Zwischenfrequenz von 10,7 MHz herunter. Dort lässt sich einfacher und schärfer filtern und verstärken, weil die Filter nicht mehr mitgestimmt werden müssen.</li>
     <li><b>Verstärken und begrenzen:</b> Aus Mikrovolt werden Volt. Dabei wird die Welle oben und unten abgeschnitten – Störungen in der Höhe sind damit weg, die Frequenz bleibt.</li>
-    <li><b>Demodulieren:</b> Eine Schaltung, deren Ausgangsspannung von der Frequenz abhängt: Welle enger → Spannung rauf, Welle weiter → Spannung runter. Das Ergebnis ist wieder der Ton. In alten Radios macht das meist ein Ratiodetektor mit zwei Dioden und einem abgestimmten Übertrager.</li>
+    <li><b>Demodulieren:</b> Eine Schaltung, deren Ausgangsspannung von der Frequenz abhängt: Welle enger → Spannung rauf, Welle weiter → Spannung runter. Der Träger fällt dabei weg, übrig bleibt die Musik. In alten Radios macht das meist ein Ratiodetektor mit zwei Dioden und einem abgestimmten Übertrager.</li>
     <li><b>Höhen absenken:</b> Der Sender hat die hohen Töne angehoben (Preemphasis), das Radio senkt sie wieder ab – und das Rauschen gleich mit.</li>
     <li><b>Hörbar machen:</b> Der Tonverstärker liefert Strom für die Schwingspule des Lautsprechers. Sie sitzt in einem Magneten, bewegt die Membran, und die Membran bewegt die Luft.</li>
   </ol>
@@ -447,30 +455,36 @@ $('lauf').onclick = () => { laeuft = !laeuft; $('lauf').textContent = laeuft ? '
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { laeuft = false; $('lauf').textContent = 'Weiter'; }
 requestAnimationFrame(takt);
 
-// Frequenzmodulation: oben Ton, unten Traeger
+// Modulation: Traeger allein, Musik, gesendete Welle
 function zeichneFm() {
-  const c = $('fm'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 260;
+  const c = $('fm'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 372;
   if (c.width !== Math.round(w * r)) { c.width = w * r; c.height = h * r; }
   const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px system-ui, sans-serif'; g.lineJoin = 'round';
   const hub = +$('hub').value / 100, u = x => x / 520 - t * 0.12, am = $('art').value === 'am', st = $('stoer').checked;
   const ton = x => hub * Math.sin(2 * Math.PI * u(x));
   const zupf = x => st ? 0.45 * Math.sin(x * 0.13 + t * 2.1) * Math.sin(x * 0.031 + 1) + (Math.sin(x * 0.047 + t * 1.3) > 0.94 ? 0.8 : 0) : 0;
-  g.fillStyle = F.creme; g.fillText('Ton', 10, 18);
-  g.fillText(am ? 'Funkwelle AM: die Höhe folgt dem Ton' : 'Funkwelle FM: die Höhe bleibt, die Abstände ändern sich', 10, 118);
+  const per = am ? 14 : 26;
+  g.fillStyle = F.gold; g.fillText('1  Träger allein: gleichmäßig, ohne Inhalt', 10, 14);
+  g.globalAlpha = 0.6; g.strokeStyle = F.gold; g.lineWidth = 1.5; g.beginPath();
+  for (let x = 0; x <= w; x += 1) g[x ? 'lineTo' : 'moveTo'](x, 44 - 20 * Math.sin(2 * Math.PI * x / per));
+  g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = '#A9BC92'; g.fillText('2  Musik (ein Ton)', 10, 88);
+  g.fillStyle = F.creme;
+  g.fillText(am ? '3  gesendete Welle (AM): Höhe folgt der Musik' : '3  gesendete Welle (FM): Abstände folgen der Musik', 10, 180);
   g.strokeStyle = '#A9BC92'; g.lineWidth = 3; g.beginPath();
-  for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 62 - 34 * ton(x));
+  for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 128 - 28 * ton(x));
   g.stroke();
   g.strokeStyle = F.gold; g.lineWidth = 2; g.beginPath();
   for (let x = 0; x <= w; x += 1) {
     const y = am ? 34 * (1 + 0.7 * ton(x) + 0.6 * zupf(x)) * Math.sin(2 * Math.PI * x / 14)
                  : 34 * (1 + zupf(x)) * Math.sin(2 * Math.PI * x / 26 - 9 * hub * Math.cos(2 * Math.PI * u(x)));
-    g[x ? 'lineTo' : 'moveTo'](x, 190 - y);
+    g[x ? 'lineTo' : 'moveTo'](x, 270 - y);
   }
   g.stroke();
   if (am) { g.strokeStyle = '#A9BC92'; g.lineWidth = 1.5; g.beginPath();
-    for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 190 - 34 * (1 + 0.7 * ton(x) + 0.6 * zupf(x)));
+    for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 270 - 34 * (1 + 0.7 * ton(x) + 0.6 * zupf(x)));
     g.stroke(); }
-  if (st) { g.fillStyle = '#E0705A'; g.fillText(am ? 'Störung steckt in der Hüllkurve – man hört sie' : 'Störung nur in der Höhe – wird abgeschnitten', 10, 252); }
+  if (st) { g.fillStyle = '#E0705A'; g.fillText(am ? 'Störung steckt in der Hüllkurve – man hört sie' : 'Störung nur in der Höhe – wird abgeschnitten', 10, 366); }
 }
 // Empfangsfenster: der Sender pendelt um die eingestellte Mitte
 function zeichneFenster() {
@@ -487,7 +501,7 @@ function zeichneFenster() {
   g.strokeStyle = '#78826F'; g.lineWidth = 5;
   for (const n of [-200, 200]) if (ky(n) > 8 && ky(n) < w - 8) { g.beginPath(); g.moveTo(ky(n), 130); g.lineTo(ky(n), 70); g.stroke(); g.fillStyle = '#9AA58E'; g.fillText('Nachbar', ky(n), 162); }
   g.strokeStyle = F.gold; g.lineWidth = 7; g.beginPath(); g.moveTo(ky(75 * pos(t)), 130); g.lineTo(ky(75 * pos(t)), 44); g.stroke();
-  g.textAlign = 'left'; g.fillStyle = '#A9BC92'; g.fillText('Ton am Ausgang des Demodulators', 10, 186);
+  g.textAlign = 'left'; g.fillStyle = '#A9BC92'; g.fillText('Musik am Ausgang des Demodulators', 10, 186);
   g.strokeStyle = '#A9BC92'; g.lineWidth = 3; g.beginPath();
   for (let x = 0; x <= w - 20; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 215 - 26 * pos(t - (w - 20 - x) / 110));
   g.stroke(); g.beginPath(); g.arc(w - 20, 215 - 26 * pos(t), 5, 0, 7); g.fillStyle = '#A9BC92'; g.fill();
@@ -512,7 +526,7 @@ function zeichneDaempf() {
 
 // Fragen
 const FRAGEN = [
-  ['Was verändert die Musik an der Funkwelle bei UKW?', ['die Höhe (Amplitude)', 'die Frequenz', 'die Farbe des Drahts'], 1,
+  ['Was verändert die Musik am Träger bei UKW?', ['die Höhe (Amplitude)', 'die Frequenz', 'die Farbe des Drahts'], 1,
    'Bei FM bleibt die Höhe gleich. Die Musik schiebt die Frequenz um höchstens ±75 kHz hin und her.'],
   ['Wie lang ist eine Welle bei 87,9 MHz?', ['3,41 cm', '34 cm', '3,41 m'], 2,
    'λ = c / f = 299 792 458 m/s ÷ 87 900 000 Hz ≈ 3,41 m.'],
@@ -533,7 +547,7 @@ const FRAGEN = [
   ['Woher hat der Sender seine genaue Frequenz von 87,9 MHz?', ['von einem Drehkondensator, den man von Hand abgleicht', 'von einem 24-MHz-Quarz und einer Regelschleife, die einen verstellbaren Oszillator festhält', 'aus dem WLAN'], 1,
    'Die Regelschleife (PLL) teilt die Oszillatorfrequenz herunter, vergleicht sie mit dem Quarz und regelt nach. Welche Frequenz, sagt der ESP32 als Kanalnummer.'],
   ['Die Frequenz pendelt bei FM. Warum empfängt ein fest eingestelltes Radio den Sender trotzdem?', ['es dreht automatisch am Knopf mit', 'es hört auf ein Fenster von rund 200 kHz, und der Sender pendelt nur ±75 kHz um die Mitte', 'gar nicht – deshalb rauscht es'], 1,
-   'Eingestellt wird die Mitte. Das Pendeln innerhalb des Fensters ist genau das, was der Demodulator als Ton ausgibt.'],
+   'Eingestellt wird die Mitte. Das Pendeln innerhalb des Fensters ist genau das, was der Demodulator als Musik ausgibt.'],
 ];
 let richtig = 0;
 FRAGEN.forEach(([frage, antworten, loesung, erkl], n) => {
