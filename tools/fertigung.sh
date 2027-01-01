@@ -13,4 +13,7 @@ rm -rf fertigung/gerber && mkdir -p fertigung/gerber doku
 "$KC" pcb render --side top --width 1800 --height 1200 -o doku/platine_oben.png RetroWelle.kicad_pcb
 "$KC" pcb render --side bottom --width 1800 --height 1200 -o doku/platine_unten.png RetroWelle.kicad_pcb
 "$KC" pcb render --perspective --rotate '-55,0,-25' --zoom 0.9 --width 1800 --height 1200 -o doku/platine_3d.png RetroWelle.kicad_pcb
+"$KC" pcb export glb --subst-models --include-tracks --include-pads --include-zones --include-silkscreen --include-soldermask --force -o docs/platine.glb RetroWelle.kicad_pcb
+cp doku/schaltplan.pdf docs/schaltplan.pdf
+command -v pdftoppm >/dev/null && pdftoppm -r 110 -png -singlefile doku/schaltplan.pdf docs/schaltplan
 echo "Fertigungsdaten in fertigung/, Bilder in doku/"

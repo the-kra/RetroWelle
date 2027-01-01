@@ -26,6 +26,8 @@
   .lampe { display:inline-block; width:.7em; height:.7em; border-radius:50%; background:var(--rot); box-shadow:0 0 12px var(--rot); margin-right:.5em; }
   footer { text-align:center; padding:26px 16px 40px; color:rgba(239,226,196,.6); font-size:.9rem; }
   a { color:var(--gold); }
+  .marke { background:var(--rot); color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+  .knopf { display:inline-block; background:var(--gold); color:var(--dunkel); font-weight:700; text-decoration:none; padding:9px 18px; border-radius:999px; }
 </style>
 </head>
 <body>
@@ -40,19 +42,41 @@
     <span>Stereo-DAC</span><i>→</i><span>UKW-Sender 87,5–108 MHz</span><i>→</i><span>altes Radio</span>
   </div>
 
+  <h2>So steht es da</h2>
+  <div class="karte" style="margin-bottom:18px"><img src="mit_radio.png" alt="RetroWelle-Sockel mit Kofferradio obendrauf" style="max-height:560px;object-fit:contain"><p>Der Sockel mit dem Ingelen-Kofferradio obendrauf (gerechnetes Bild, Radio nach Foto nachgebaut).</p></div>
+  <div class="zwei">
+    <div class="karte">
+      <model-viewer src="sockel_radio.glb" camera-controls auto-rotate camera-orbit="-25deg 75deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockel mit Kofferradio"></model-viewer>
+      <h3>Sockel mit Radio</h3>
+      <p>Das Radio steht auf dem Sockel, der Antennendraht liegt direkt darunter. Das Radio ist ein Anschauungsmodell nach Foto.</p>
+    </div>
+    <div class="karte">
+      <model-viewer src="sockel.glb" camera-controls camera-orbit="155deg 70deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockel von hinten">
+        <div class="marke" slot="hotspot-usb" data-position="0 0.0106 -0.057" data-normal="0 0 -1">USB-C 5 V</div>
+      </model-viewer>
+      <h3>Strom: USB-C an der Rückseite</h3>
+      <p>Netzteil oder Powerbank anstecken – mehr braucht es nicht. Über denselben Anschluss wird programmiert. Ein Akkufach hat der Sockel nicht.</p>
+    </div>
+  </div>
+
   <h2>Sockel und Platine</h2>
   <div class="zwei">
     <div class="karte">
-      <model-viewer src="sockel.glb" camera-controls auto-rotate camera-orbit="-30deg 68deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockelgehäuse"></model-viewer>
-      <h3>Der Sockel</h3>
-      <p>240 × 110 × 26 mm. Das Radio steht oben drauf, die Antenne liegt direkt darunter. Front mit Skalenscheibe, Ziergitter und ON-AIR-Lampe.</p>
+      <model-viewer src="explosion.glb" camera-controls auto-rotate camera-orbit="150deg 65deg auto" shadow-intensity="0.8" exposure="1.1" alt="Explosionsansicht"></model-viewer>
+      <h3>Der Sockel, auseinandergezogen</h3>
+      <p>240 × 110 × 26 mm. Boden mit vier Säulen, Platine, Oberteil; rot der Antennendraht unter der Deckfläche. Front mit Wellenzeichen, Ziergitter und ON-AIR-Lampe.</p>
     </div>
     <div class="karte">
       <model-viewer src="platine.glb" camera-controls auto-rotate camera-orbit="20deg 55deg auto" shadow-intensity="0.8" exposure="1.0" alt="Platine"></model-viewer>
       <h3>Die Platine</h3>
-      <p>86 × 54 mm, zwei Lagen. ESP32, PCM5102A, QN8027, Versorgung und Programmierung über USB-C.</p>
+      <p>86 × 54 mm, zwei Lagen. ESP32, PCM5102A, QN8027, Versorgung und Programmierung über USB-C. Schiebeschalter SW3 überbrückt zum Messen das Dämpfungsglied.</p>
     </div>
   </div>
+
+  <h2>Messlabor</h2>
+  <div class="karte"><h3 style="padding-top:16px">Rechnen, simulieren, messen</h3>
+    <p>Sendefrequenz (Standard 87,9 MHz), Wellenlänge und Antenne, Sendeleistung mit und ohne Dämpfungsglied, Feldstärke, Spektrum, Oszilloskop und eine Liste typischer Messungen.</p>
+    <p><a class="knopf" href="messlabor.html">Messlabor öffnen →</a></p></div>
 
   <h2>Schaltplan</h2>
   <div class="karte"><a href="schaltplan.pdf"><img src="schaltplan.png" alt="Schaltplan"></a><p>Zum Vergrößern anklicken (PDF).</p></div>

@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetroWelle Messlabor</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root { --gruen:#8A9A78; --creme:#EFE2C4; --gold:#C8A452; --dunkel:#2F3B2C; --rot:#B5412E; --feld:rgba(239,226,196,.06); --linie:rgba(239,226,196,.2); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--dunkel); color:var(--creme); font:16px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+  header { background:var(--gruen); color:var(--dunkel); padding:22px 16px; border-bottom:6px solid var(--gold); }
+  header div { max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; }
+  header h1 { margin:0; font-size:1.5rem; letter-spacing:.12em; text-transform:uppercase; }
+  header a { color:var(--dunkel); font-weight:600; }
+  main { max-width:1080px; margin:0 auto; padding:8px 16px 60px; }
+  h2 { font-size:.95rem; letter-spacing:.26em; text-transform:uppercase; color:var(--gold); margin:44px 0 12px; }
+  h3 { margin:0 0 6px; font-size:1.05rem; }
+  p { margin:6px 0 12px; }
+  a { color:var(--gold); }
+  .karte { background:var(--feld); border:1px solid var(--linie); border-radius:18px; padding:16px 18px; margin-bottom:16px; overflow:hidden; }
+  .zwei { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .zwei .karte { margin:0; }
+  .regler { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px 22px; position:sticky; top:0; z-index:5;
+            background:#263024; border:1px solid var(--gold); border-radius:16px; padding:12px 16px; margin-top:16px; }
+  .regler label { display:block; font-size:.85rem; color:rgba(239,226,196,.8); }
+  .regler b { color:var(--creme); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--gold); }
+  select, button { font:inherit; background:#263024; color:var(--creme); border:1px solid var(--linie); border-radius:10px; padding:6px 10px; }
+  button { cursor:pointer; }
+  button.an { background:var(--rot); border-color:var(--rot); }
+  .werte { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:10px 0; }
+  .werte div { background:rgba(0,0,0,.18); border-radius:12px; padding:9px 12px; }
+  .werte span { display:block; font-size:.78rem; color:rgba(239,226,196,.7); }
+  .werte b { font-size:1.15rem; font-variant-numeric:tabular-nums; }
+  .warn { border-color:var(--rot); background:rgba(181,65,46,.16); }
+  .ok b { color:#B9D08F; } .zuviel b { color:#F0907C; }
+  canvas { width:100%; display:block; border-radius:12px; background:#1B2419; }
+  .klein { font-size:.86rem; color:rgba(239,226,196,.72); }
+  .tabelle { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; min-width:640px; font-size:.92rem; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--linie); vertical-align:top; }
+  th { color:var(--gold); font-weight:600; }
+  model-viewer { width:100%; height:340px; background:radial-gradient(circle at 50% 35%,#55634b,#2a3427); border-radius:12px; }
+  .marke { background:var(--rot); color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+  code { background:rgba(0,0,0,.25); padding:1px 5px; border-radius:5px; }
+  .vier { grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); }
+  @media (max-width:760px) { .regler { position:static; } .vier { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header><div><h1>RetroWelle Messlabor</h1><a href="index.html">← zur Projektseite</a></div></header>
+<main>
+
+<div class="regler">
+  <label>Sendefrequenz <b id="aF"></b><input id="f" type="range" min="87.5" max="108" step="0.1" value="87.9"></label>
+  <label>Sendestufe PA_TRGT <b id="aPa"></b><input id="pa" type="range" min="20" max="75" step="1" value="20"></label>
+  <label>Antennendraht <b id="aL"></b><input id="l" type="range" min="5" max="90" step="1" value="15"></label>
+  <label>Schalter SW3 (Dämpfungsglied)<br><button id="sw"></button></label>
+</div>
+
+<h2>Auf welcher Frequenz wird gesendet?</h2>
+<div class="karte">
+  <p>Das Testprogramm sendet nach dem ersten Einschalten auf <b>87,9 MHz</b>. Mit den zwei Tastern an J3 verstellst du in 0,1-MHz-Schritten
+  zwischen 87,5 und 108,0 MHz; die Frequenz wird im ESP32 gespeichert. Der Sender-IC rechnet in 50-kHz-Kanälen:
+  <code>Kanal = (f − 76 MHz) / 50 kHz</code>.</p>
+  <div class="werte">
+    <div><span>Frequenz</span><b id="wF"></b></div>
+    <div><span>Kanalnummer im QN8027</span><b id="wCh"></b></div>
+    <div><span>Register 00h / 01h</span><b id="wReg"></b></div>
+    <div><span>Quarztoleranz ±20 ppm</span><b id="wPpm"></b></div>
+  </div>
+  <p class="klein">Eine freie Frequenz wählen: am Radio eine Stelle suchen, an der nur Rauschen kommt, und RetroWelle genau dorthin stellen.</p>
+</div>
+
+<h2>Wellen und Antenne</h2>
+<div class="zwei">
+  <div class="karte">
+    <h3>Wellenlänge</h3>
+    <p><code>λ = c / f</code> mit c = 299 792 458 m/s</p>
+    <div class="werte">
+      <div><span>Wellenlänge λ</span><b id="wLam"></b></div>
+      <div><span>λ/4-Stab (ideal)</span><b id="wL4"></b></div>
+      <div><span>λ/2-Dipol (×0,95)</span><b id="wL2"></b></div>
+      <div><span>Periodendauer</span><b id="wT"></b></div>
+    </div>
+    <canvas id="cWelle" height="150"></canvas>
+    <p class="klein">Oben die Welle, darunter maßstäblich der Antennendraht im Sockel. Der Draht ist viel kürzer als λ/4 – er strahlt deshalb schlecht, und genau das hält die Reichweite klein.</p>
+  </div>
+  <div class="karte">
+    <h3>Kurzer Draht als Antenne</h3>
+    <p>Abschätzung für einen kurzen Stab (Drahtradius 0,25 mm):<br>
+    <code>R<sub>S</sub> ≈ 40·π²·(l/λ)²</code>, <code>X ≈ −60·(ln(2l/a) − 1)·cot(2πl/λ)</code></p>
+    <div class="werte">
+      <div><span>Länge / λ</span><b id="wLl"></b></div>
+      <div><span>Strahlungswiderstand</span><b id="wRs"></b></div>
+      <div><span>Blindwiderstand</span><b id="wX"></b></div>
+      <div><span>entspricht Kapazität</span><b id="wC"></b></div>
+      <div><span>Fehlanpassung an 50 Ω</span><b id="wM"></b></div>
+    </div>
+    <p class="klein">Gilt für einen Stab über einer großen Massefläche. Im Sockel ist die Platine das Gegengewicht, und das Radio steht im Nahfeld – die Zahlen zeigen die Größenordnung, nicht den Messwert.</p>
+  </div>
+</div>
+
+<h2>Sendeleistung und Dämpfungsglied</h2>
+<div class="karte" id="kLeistung">
+  <p>Der QN8027 liefert laut Datenblatt <code>U = 0,62·PA_TRGT + 71 dBµV</code>. An 50 Ω gilt <code>P[dBm] = U[dBµV] − 107</code>.
+  Dahinter sitzt das Pi-Glied R16/R17/R18 (62 Ω / 240 Ω / 62 Ω). <b>SW3</b> schaltet es ein (Betrieb) oder trennt es beidseitig ab und verbindet direkt (Messen).</p>
+  <div class="werte">
+    <div><span>Pegel am IC</span><b id="wU"></b></div>
+    <div><span>Leistung an 50 Ω</span><b id="wP0"></b></div>
+    <div><span>Dämpfung Pi-Glied</span><b id="wAtt"></b></div>
+    <div><span>an Antenne / J6</span><b id="wP1"></b></div>
+    <div id="dErp"><span>abgestrahlt (ERP), geschätzt</span><b id="wErp"></b></div>
+    <div id="dMax"><span>Obergrenze bei ideal angepasster Antenne</span><b id="wMax"></b></div>
+  </div>
+  <canvas id="cPegel" height="170"></canvas>
+  <p class="klein">Erlaubt sind 50 nW ERP (−43 dBm). „Geschätzt“ rechnet mit dem kurzen Draht von oben, „Obergrenze“ nimmt an, die ganze Leistung würde abgestrahlt.
+  Unsicher ist vor allem die 50-Ω-Annahme: Am Ausgang des IC bildet L1 (150 nH) mit einer internen Abstimmkapazität einen Schwingkreis; ein direkt angeschlossener Draht kann dort deutlich mehr Spannung sehen, als diese Rechnung annimmt. Entscheiden kann das nur die Messung.</p>
+</div>
+<div class="karte warn">
+  <h3>SW3 auf „0 dB TEST“: nur zum Messen</h3>
+  <p>In dieser Stellung fehlt die Dämpfung. Dann gehört an J6 (U.FL) ein Messgerät oder ein 50-Ω-Abschluss und <b>kein Antennendraht an J5</b>. Mit Antenne darf nur in Stellung „20 dB“ gesendet werden – der Betrieb über 50 nW ERP ist nicht zulässig und kann den Rundfunkempfang der Nachbarn stören.
+  Welche Seite des Schiebers welche Stellung ist, bitte an der fertigen Platine mit dem Durchgangsprüfer nachmessen (Pads R17 überbrückt = 0 dB); die Richtung habe ich aus dem Datenblatt des Schalters abgeleitet, nicht erprobt.</p>
+</div>
+<div class="zwei">
+  <div class="karte">
+    <h3>Pi-Dämpfungsglied berechnen</h3>
+    <label class="klein">Dämpfung <b id="aDb"></b><input id="db" type="range" min="3" max="40" step="1" value="20"></label>
+    <p><code>K = 10^(dB/20)</code>, <code>R<sub>quer</sub> = Z₀·(K+1)/(K−1)</code>, <code>R<sub>längs</sub> = Z₀·(K²−1)/(2K)</code>, Z₀ = 50 Ω</p>
+    <div class="werte">
+      <div><span>R quer (2×)</span><b id="wRq"></b></div>
+      <div><span>R längs</span><b id="wRl"></b></div>
+      <div><span>nächste E24-Werte</span><b id="wE24"></b></div>
+    </div>
+    <p class="klein">Auf der Platine: 62 Ω / 240 Ω / 62 Ω ergibt gerechnet 19,7 dB bei 50,3 Ω Eingangswiderstand.</p>
+  </div>
+  <div class="karte">
+    <h3>Bauteile bei der Sendefrequenz</h3>
+    <div class="werte">
+      <div><span>L1 150 nH: X<sub>L</sub> = 2πfL</span><b id="wXl"></b></div>
+      <div><span>C25 1 nF: X<sub>C</sub> = 1/(2πfC)</span><b id="wXc"></b></div>
+      <div><span>Resonanzkapazität zu L1</span><b id="wCres"></b></div>
+      <div><span>Tiefpass R10/C16 (470 Ω, 2,2 nF)</span><b>154 kHz</b></div>
+      <div><span>Abschwächer R11/R12</span><b>×0,18 (−14,9 dB)</b></div>
+      <div><span>Audio am Sender (Vollaussteuerung)</span><b>0,38 V eff</b></div>
+    </div>
+  </div>
+</div>
+
+<h2>Feldstärke und Reichweite</h2>
+<div class="karte">
+  <p>Im freien Raum: <code>E = √(30 · EIRP) / d</code> mit EIRP = 1,64 · ERP. Bei genau 50 nW ERP sind das 54 dBµV/m in 3 m Abstand – so lässt sich die Grenze mit einer Messantenne prüfen.</p>
+  <canvas id="cFeld" height="260"></canvas>
+  <div class="werte">
+    <div><span>Feldstärke in 1 m</span><b id="wE1"></b></div>
+    <div><span>Stereo-Empfang bis etwa</span><b id="wRst"></b></div>
+    <div><span>Mono-Empfang bis etwa</span><b id="wRmo"></b></div>
+  </div>
+  <p class="klein">Gestrichelt: Richtwerte für störungsfreien Empfang (54 dBµV/m Stereo, 48 dBµV/m Mono, ländlich, nach ITU-R BS.412). Wände, das Nahfeld direkt über dem Sockel und die Empfindlichkeit des alten Radios verschieben das stark.</p>
+</div>
+
+<h2>Spektrum</h2>
+<div class="zwei">
+  <div class="karte">
+    <h3>UKW-Träger mit einem Ton moduliert</h3>
+    <label class="klein">Tonfrequenz <b id="aFm"></b><input id="fm" type="range" min="1" max="15" step="0.5" value="5"></label>
+    <label class="klein">Frequenzhub <b id="aHub"></b><input id="hub" type="range" min="0" max="75" step="1" value="40"></label>
+    <canvas id="cSpek" height="240"></canvas>
+    <div class="werte">
+      <div><span>Modulationsindex β = Δf / f<sub>m</sub></span><b id="wBeta"></b></div>
+      <div><span>Bandbreite nach Carson 2·(Δf + f<sub>m</sub>)</span><b id="wCarson"></b></div>
+    </div>
+    <p class="klein">Linien im Abstand der Tonfrequenz, Höhe nach den Besselfunktionen J<sub>n</sub>(β). So sieht es am Spektrumanalysator aus (Span 300 kHz).</p>
+  </div>
+  <div class="karte">
+    <h3>Stereo-Multiplexsignal (Basisband)</h3>
+    <canvas id="cMpx" height="240"></canvas>
+    <p class="klein">Der QN8027 baut daraus das Sendesignal: Summe L+R bis 15 kHz, Pilotton 19 kHz (9 % vom Hub), Differenz L−R um 38 kHz. RDS bei 57 kHz kann der IC, das Testprogramm nutzt es nicht. Gesamtbandbreite mit 75 kHz Hub: 2·(75 + 53) = 256 kHz.</p>
+  </div>
+</div>
+<div class="zwei">
+  <div class="karte">
+    <h3>Oberwellen</h3>
+    <div class="werte">
+      <div><span>2. Harmonische</span><b id="wH2"></b></div>
+      <div><span>3. Harmonische</span><b id="wH3"></b></div>
+    </div>
+    <p class="klein">Die zweite liegt im DAB+-Band (174–240 MHz), die dritte im Bereich 262–324 MHz. Wie stark sie bei dieser Schaltung sind, weiß ich nicht – das ist die wichtigste Messung am Spektrumanalysator, vor allem in Stellung 0 dB.</p>
+  </div>
+  <div class="karte">
+    <h3>Preemphasis 50 µs</h3>
+    <canvas id="cPre" height="200"></canvas>
+    <p class="klein">Höhenanhebung im Sender <code>|H| = √(1 + (2πf·τ)²)</code>: +3 dB bei 3,18 kHz, +13,7 dB bei 15 kHz. Das Radio senkt sie wieder ab. Gold: 50 µs (Europa), grau: 75 µs (USA).</p>
+  </div>
+</div>
+
+<h2>Oszilloskop</h2>
+<div class="karte">
+  <p><select id="mp"></select></p>
+  <canvas id="cOszi" height="330"></canvas>
+  <div class="werte">
+    <div><span>Zeitbasis</span><b id="oT"></b></div>
+    <div><span>Ablenkung</span><b id="oV"></b></div>
+    <div><span>Frequenz</span><b id="oF"></b></div>
+    <div><span>Spannung</span><b id="oU"></b></div>
+  </div>
+  <p class="klein" id="oHinweis"></p>
+  <p class="klein">Alle Kurven sind aus der Schaltung gerechnet, nicht gemessen.</p>
+</div>
+
+<h2>Typische Messungen</h2>
+<div class="karte tabelle">
+<table>
+  <tr><th>Messpunkt</th><th>Gerät</th><th>Erwartung</th><th>Hinweis</th></tr>
+  <tr><td>VBUS (nach F1)</td><td>Multimeter</td><td>4,75–5,25 V</td><td>USB-C-Netzteil oder Powerbank</td></tr>
+  <tr><td>+3V3 / +3V3A</td><td>Multimeter</td><td>3,3 V ±3 %</td><td>+3V3A liegt hinter dem Ferrit FB1</td></tr>
+  <tr><td>Stromaufnahme 5 V</td><td>USB-Messadapter</td><td>grob 80–150 mA, Spitzen höher</td><td>Schätzung, der ESP32 bestimmt fast alles</td></tr>
+  <tr><td>I2C-Scan</td><td>Testprogramm / Logikanalysator</td><td>Adresse 0x2C antwortet</td><td>SDA IO21, SCL IO22, Pull-ups 4,7 kΩ</td></tr>
+  <tr><td>I2S BCK / WS</td><td>Oszilloskop</td><td>1,41 MHz / 44,1 kHz, 3,3 V</td><td>bei 16 Bit Stereo; nur während Musik läuft</td></tr>
+  <tr><td>Line-Out J4</td><td>Oszilloskop</td><td>2,1 V eff bei Vollaussteuerung</td><td>1-kHz-Testton vom Handy</td></tr>
+  <tr><td>FM_L / FM_R (C17, C19)</td><td>Oszilloskop</td><td>0,38 V eff ≈ 1,07 V ss</td><td>Eingang des Senders</td></tr>
+  <tr><td>Quarz Y1</td><td>Frequenzzähler am Träger</td><td>24 MHz ±20 ppm</td><td>nicht direkt am Quarz tasten, der Tastkopf verstimmt ihn</td></tr>
+  <tr><td>Träger an J6, SW3 = 0 dB</td><td>Spektrumanalysator / SDR</td><td>gerechnet −24 dBm bei PA_TRGT 20</td><td>50-Ω-Annahme, siehe oben</td></tr>
+  <tr><td>Träger an J6, SW3 = 20 dB</td><td>Spektrumanalysator / SDR</td><td>rund 20 dB weniger</td><td>prüft das Dämpfungsglied</td></tr>
+  <tr><td>Oberwellen 2f, 3f</td><td>Spektrumanalysator</td><td>unbekannt – messen</td><td>Abstand zum Träger in dBc notieren</td></tr>
+  <tr><td>Frequenzhub</td><td>SDR oder Messempfänger</td><td>höchstens 75 kHz</td><td>zu viel: Register 04h/Eingangspegel senken</td></tr>
+  <tr><td>Pilotton</td><td>SDR (MPX-Ansicht)</td><td>19 kHz, 9 % = 6,75 kHz Hub</td><td>Stereo-Lampe am Radio leuchtet</td></tr>
+  <tr><td>Feldstärke in 3 m</td><td>Messantenne + Analysator</td><td>unter 54 dBµV/m</td><td>entspricht 50 nW ERP</td></tr>
+</table>
+</div>
+<p class="klein">Günstiger Einstieg: ein RTL-SDR-Stick mit Dämpfungsgliedern als Spektrumanzeige, ein 50-Ω-Abschluss und ein U.FL-auf-SMA-Kabel. Für absolute Pegel braucht es ein kalibriertes Gerät.</p>
+
+<h2>3D-Betrachter</h2>
+<div class="zwei vier">
+  <div class="karte">
+    <model-viewer id="mvRadio" src="sockel_radio.glb" camera-controls auto-rotate camera-orbit="-25deg 75deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockel mit Kofferradio"></model-viewer>
+    <h3>Sockel mit Radio</h3>
+    <p class="klein">Das Radio ist ein Anschauungsmodell nach Foto, nicht vermessen.</p>
+  </div>
+  <div class="karte">
+    <model-viewer id="mvSockel" src="sockel.glb" camera-controls camera-orbit="155deg 70deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockel von hinten">
+      <div class="marke" slot="hotspot-usb" data-position="0 0.0106 -0.057" data-normal="0 0 -1">USB-C 5 V</div>
+    </model-viewer>
+    <h3>Sockel von hinten: Stromanschluss</h3>
+    <p class="klein">USB-C sitzt mittig in der Rückwand. Versorgung über Netzteil oder Powerbank, darüber wird auch programmiert. Ein Akkufach gibt es nicht.</p>
+  </div>
+  <div class="karte">
+    <model-viewer src="explosion.glb" camera-controls auto-rotate camera-orbit="150deg 65deg auto" shadow-intensity="0.8" exposure="1.1" alt="Explosionsansicht">
+      <div class="marke" slot="hotspot-draht" data-position="0 0.0825 0.0297" data-normal="0 -1 0">Antennendraht</div>
+      <div class="marke" slot="hotspot-usb" data-position="0 0.0326 -0.051" data-normal="0 0 -1">USB-C</div>
+    </model-viewer>
+    <h3>Auseinandergezogen</h3>
+    <p class="klein">Boden mit vier Säulen, Platine, Oberteil. Rot der Antennendraht in der Rinne unter der Deckfläche.</p>
+  </div>
+  <div class="karte">
+    <model-viewer src="platine.glb" camera-controls auto-rotate camera-orbit="20deg 50deg auto" shadow-intensity="0.8" exposure="1.0" alt="Platine"></model-viewer>
+    <h3>Platine v1.1</h3>
+    <p class="klein">Rechts der Sendeteil: QN8027, Schiebeschalter SW3, daneben das Dämpfungsglied, darüber Messbuchse J6 und Lötpunkt J5 für den Draht.</p>
+  </div>
+</div>
+
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const C0 = 299792458, FARBE = { gold:'#C8A452', creme:'#EFE2C4', rot:'#E0705A', gruen:'#A9BC92', grau:'rgba(239,226,196,.35)', gitter:'rgba(239,226,196,.13)' };
+const de = (x, n = 1) => x.toLocaleString('de-AT', { minimumFractionDigits:n, maximumFractionDigits:n });
+let frei = false;      // SW3: true = 0 dB (Messen)
+
+function leinwand(id) {
+  const c = $(id), r = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute('height');
+  c.width = w * r; c.height = h * r; c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = '12px system-ui, sans-serif'; g.lineJoin = 'round';
+  return [g, w, h];
+}
+function leistung(w) {        // Watt -> Text
+  const a = Math.abs(w);
+  if (a >= 1e-3) return de(w * 1e3, 2) + ' mW';
+  if (a >= 1e-6) return de(w * 1e6, 2) + ' µW';
+  if (a >= 1e-9) return de(w * 1e9, 1) + ' nW';
+  return de(w * 1e12, 2) + ' pW';
+}
+const dBm = w => 10 * Math.log10(w / 1e-3);
+function besselJ(n, x) { let s = 0; const N = 400; for (let i = 0; i < N; i++) { const t = Math.PI * (i + .5) / N; s += Math.cos(n * t - x * Math.sin(t)); } return s / N; }
+function piGlied(rq, rl) {    // Daempfung in dB und Eingangswiderstand an 50 Ohm
+  const rb = rq * 50 / (rq + 50), zin = rq * (rl + rb) / (rq + rl + rb);
+  return [20 * Math.log10(0.5 / (zin / (50 + zin) * rb / (rl + rb))), zin];
+}
+function e24(r) {
+  const reihe = [10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
+  const dek = Math.pow(10, Math.floor(Math.log10(r)) - 1); let best = 0;
+  for (const m of [...reihe.map(v => v * dek), 100 * dek]) if (Math.abs(m - r) < Math.abs(best - r)) best = m;
+  return best;
+}
+
+function rechne() {
+  const f = +$('f').value * 1e6, pa = +$('pa').value, l = +$('l').value / 100;
+  const lam = C0 / f, ch = Math.round((f / 1e6 - 76) / 0.05);
+  $('aF').textContent = $('wF').textContent = de(f / 1e6) + ' MHz';
+  $('aPa').textContent = pa; $('aL').textContent = de(l * 100, 0) + ' cm';
+  $('sw').textContent = frei ? '0 dB TEST – Dämpfung umgangen' : '20 dB – Betrieb'; $('sw').className = frei ? 'an' : '';
+  $('wCh').textContent = ch;
+  $('wReg').textContent = '0x' + (0x20 | (ch >> 8)).toString(16).toUpperCase() + ' / 0x' + (ch & 255).toString(16).toUpperCase().padStart(2, '0');
+  $('wPpm').textContent = '± ' + de(f * 20e-6 / 1e3, 2) + ' kHz';
+  $('wLam').textContent = de(lam, 3) + ' m'; $('wL4').textContent = de(lam / 4 * 100, 1) + ' cm';
+  $('wL2').textContent = de(lam / 2 * 0.95, 2) + ' m'; $('wT').textContent = de(1e9 / f, 2) + ' ns';
+  // Antenne
+  const rs = 40 * Math.PI ** 2 * (l / lam) ** 2, x = -60 * (Math.log(2 * l / 0.00025) - 1) / Math.tan(2 * Math.PI * l / lam);
+  const m = 4 * 50 * rs / ((50 + rs) ** 2 + x * x);
+  $('wLl').textContent = de(l / lam, 3); $('wRs').textContent = de(rs, 2) + ' Ω'; $('wX').textContent = de(x, 0) + ' Ω';
+  $('wC').textContent = x < 0 ? de(1e12 / (2 * Math.PI * f * -x), 2) + ' pF' : 'induktiv'; $('wM').textContent = de(10 * Math.log10(m), 1) + ' dB';
+  // Leistung
+  const u = 0.62 * pa + 71, p0 = 1e-3 * 10 ** ((u - 107) / 10), att = frei ? 0 : piGlied(62, 240)[0], p1 = p0 / 10 ** (att / 10);
+  const erp = p1 * m * 1.5 / 1.64, grenze = 50e-9;
+  $('wU').textContent = de(u, 1) + ' dBµV'; $('wP0').textContent = leistung(p0) + ' (' + de(dBm(p0), 1) + ' dBm)';
+  $('wAtt').textContent = frei ? '0 dB (umgangen)' : de(att, 1) + ' dB'; $('wP1').textContent = leistung(p1) + ' (' + de(dBm(p1), 1) + ' dBm)';
+  $('wErp').textContent = leistung(erp); $('wMax').textContent = leistung(p1);
+  $('dErp').className = erp <= grenze ? 'ok' : 'zuviel'; $('dMax').className = p1 <= grenze ? 'ok' : 'zuviel';
+  pegel([['IC-Ausgang', dBm(p0)], ['an Antenne / J6', dBm(p1)], ['ERP geschätzt', dBm(erp)]]);
+  $('wXl').textContent = de(2 * Math.PI * f * 150e-9, 1) + ' Ω'; $('wXc').textContent = de(1 / (2 * Math.PI * f * 1e-9), 2) + ' Ω';
+  $('wCres').textContent = de(1e12 / ((2 * Math.PI * f) ** 2 * 150e-9), 1) + ' pF';
+  $('wH2').textContent = de(2 * f / 1e6) + ' MHz'; $('wH3').textContent = de(3 * f / 1e6) + ' MHz';
+  // Daempfungsglied-Rechner
+  const db = +$('db').value, k = 10 ** (db / 20), rq = 50 * (k + 1) / (k - 1), rl = 50 * (k * k - 1) / (2 * k);
+  $('aDb').textContent = db + ' dB'; $('wRq').textContent = de(rq, 1) + ' Ω'; $('wRl').textContent = de(rl, 1) + ' Ω';
+  $('wE24').textContent = e24(rq) + ' Ω / ' + e24(rl) + ' Ω';
+  welle(lam, l); feld(erp); spektrum(); oszi({ f, u, att });
+}
+
+function pegel(balken) {
+  const [g, w, h] = leinwand('cPegel'), x0 = 130, x1 = w - 16, lo = -110, hi = 0, X = d => x0 + (Math.max(lo, Math.min(hi, d)) - lo) / (hi - lo) * (x1 - x0);
+  g.strokeStyle = FARBE.gitter; g.fillStyle = FARBE.grau;
+  for (let d = lo; d <= hi; d += 10) { g.beginPath(); g.moveTo(X(d), 12); g.lineTo(X(d), h - 24); g.stroke(); g.fillText(d, X(d) - 10, h - 8); }
+  g.fillText('dBm', x1 - 22, 10);
+  balken.forEach(([name, d], i) => {
+    const y = 22 + i * 38; g.fillStyle = d > -43.01 ? FARBE.rot : FARBE.gruen; g.fillRect(x0, y, X(d) - x0, 20);
+    g.fillStyle = FARBE.creme; g.fillText(name, 8, y + 14); g.fillText(de(d, 1) + ' dBm', Math.min(X(d) + 6, x1 - 70), y + 14);
+  });
+  g.strokeStyle = FARBE.gold; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(X(-43), 8); g.lineTo(X(-43), h - 24); g.stroke(); g.setLineDash([]);
+  g.fillStyle = FARBE.gold; g.fillText('Grenze 50 nW', X(-43) + 5, h - 30);
+}
+
+function welle(lam, l) {
+  const [g, w, h] = leinwand('cWelle'), rand = 14, m = (w - 2 * rand) / lam;      // eine Wellenlaenge ueber die Breite
+  g.strokeStyle = FARBE.gitter; g.beginPath(); g.moveTo(rand, 55); g.lineTo(w - rand, 55); g.stroke();
+  g.strokeStyle = FARBE.gold; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i <= 300; i++) { const x = rand + i / 300 * (w - 2 * rand); g[i ? 'lineTo' : 'moveTo'](x, 55 - 38 * Math.sin(2 * Math.PI * i / 300)); }
+  g.stroke(); g.lineWidth = 1;
+  g.fillStyle = FARBE.grau; g.fillText('λ = ' + de(lam, 2) + ' m', rand, 12);
+  const zeile = (y, len, farbe, text) => { g.fillStyle = farbe; g.fillRect(rand, y, Math.max(2, len * m), 6); g.fillStyle = FARBE.creme; g.fillText(text, rand + Math.max(2, len * m) + 8, y + 7); };
+  zeile(108, lam / 4, FARBE.grau, 'λ/4 = ' + de(lam / 4 * 100, 1) + ' cm');
+  zeile(128, l, FARBE.rot, 'Draht ' + de(l * 100, 0) + ' cm');
+}
+
+function feld(erp) {
+  const [g, w, h] = leinwand('cFeld'), x0 = 46, x1 = w - 14, y0 = 12, y1 = h - 30, dlo = Math.log10(0.3), dhi = 2, elo = -20, ehi = 100;
+  const X = d => x0 + (Math.log10(d) - dlo) / (dhi - dlo) * (x1 - x0), Y = e => y1 - (Math.max(elo, Math.min(ehi, e)) - elo) / (ehi - elo) * (y1 - y0);
+  const E = (p, d) => 20 * Math.log10(Math.sqrt(30 * 1.64 * p) / d * 1e6);
+  g.strokeStyle = FARBE.gitter; g.fillStyle = FARBE.grau;
+  for (const d of [0.3, 1, 3, 10, 30, 100]) { g.beginPath(); g.moveTo(X(d), y0); g.lineTo(X(d), y1); g.stroke(); g.fillText(de(d, d < 1 ? 1 : 0) + ' m', X(d) - 12, h - 10); }
+  for (let e = elo; e <= ehi; e += 20) { g.beginPath(); g.moveTo(x0, Y(e)); g.lineTo(x1, Y(e)); g.stroke(); g.fillText(e, 14, Y(e) + 4); }
+  g.fillText('dBµV/m', x0 + 4, y0 + 10);
+  const kurve = (p, farbe, breit) => { g.strokeStyle = farbe; g.lineWidth = breit; g.beginPath(); for (let i = 0; i <= 100; i++) { const d = 10 ** (dlo + i / 100 * (dhi - dlo)); g[i ? 'lineTo' : 'moveTo'](X(d), Y(E(p, d))); } g.stroke(); g.lineWidth = 1; };
+  g.setLineDash([5, 4]);
+  for (const [e, t] of [[54, 'Stereo 54'], [48, 'Mono 48']]) { g.strokeStyle = FARBE.grau; g.beginPath(); g.moveTo(x0, Y(e)); g.lineTo(x1, Y(e)); g.stroke(); g.fillStyle = FARBE.grau; g.fillText(t, x1 - 62, Y(e) - 4); }
+  g.setLineDash([]);
+  kurve(50e-9, FARBE.gold, 1.5); g.fillStyle = FARBE.gold; g.fillText('Grenze 50 nW ERP', X(0.35), Y(E(50e-9, 0.35)) - 6);
+  kurve(erp, erp > 50e-9 ? FARBE.rot : FARBE.gruen, 2.5); g.fillStyle = FARBE.creme; g.fillText('RetroWelle (geschätzt)', X(0.35), Y(E(erp, 0.35)) + 16);
+  const weit = e => Math.sqrt(30 * 1.64 * erp) / (10 ** (e / 20) * 1e-6), txt = d => d < 0.1 ? 'unter 10 cm' : d < 1 ? de(d * 100, 0) + ' cm' : de(d, 1) + ' m';
+  $('wE1').textContent = de(E(erp, 1), 1) + ' dBµV/m'; $('wRst').textContent = txt(weit(54)); $('wRmo').textContent = txt(weit(48));
+}
+
+function spektrum() {
+  const fm = +$('fm').value, hub = +$('hub').value, beta = hub / fm;
+  $('aFm').textContent = de(fm) + ' kHz'; $('aHub').textContent = '± ' + hub + ' kHz';
+  $('wBeta').textContent = de(beta, 2); $('wCarson').textContent = de(2 * (hub + fm), 0) + ' kHz';
+  const [g, w, h] = leinwand('cSpek'), x0 = 36, x1 = w - 10, y0 = 10, y1 = h - 26, span = 150;
+  const X = k => x0 + (k + span) / (2 * span) * (x1 - x0), Y = d => y1 - (Math.max(-60, d) + 60) / 60 * (y1 - y0);
+  g.strokeStyle = FARBE.gitter; g.fillStyle = FARBE.grau;
+  for (let d = -60; d <= 0; d += 10) { g.beginPath(); g.moveTo(x0, Y(d)); g.lineTo(x1, Y(d)); g.stroke(); g.fillText(d, 8, Y(d) + 4); }
+  for (let k = -150; k <= 150; k += 50) { g.beginPath(); g.moveTo(X(k), y0); g.lineTo(X(k), y1); g.stroke(); g.fillText((k > 0 ? '+' : '') + k, X(k) - 12, h - 8); }
+  g.fillText('dBc   Abstand zum Träger in kHz', x0 + 4, y0 + 10);
+  g.strokeStyle = FARBE.gold; g.lineWidth = 2;
+  for (let n = -Math.floor(span / fm); n <= span / fm; n++) {
+    const a = Math.abs(besselJ(Math.abs(n), beta)), d = 20 * Math.log10(Math.max(a, 1e-6));
+    if (d > -60) { g.beginPath(); g.moveTo(X(n * fm), y1); g.lineTo(X(n * fm), Y(d)); g.stroke(); }
+  }
+  g.lineWidth = 1;
+}
+
+function mpx() {
+  const [g, w, h] = leinwand('cMpx'), x0 = 14, x1 = w - 14, y1 = h - 28, X = k => x0 + k / 62 * (x1 - x0), hoch = a => y1 - a * (y1 - 24);
+  g.strokeStyle = FARBE.grau; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y1); g.stroke();
+  const block = (a, b, hgt, farbe, text) => { g.fillStyle = farbe; g.globalAlpha = .75; g.fillRect(X(a), hoch(hgt), X(b) - X(a), y1 - hoch(hgt)); g.globalAlpha = 1; g.fillStyle = FARBE.creme; g.fillText(text, X(a) + 4, hoch(hgt) - 5); };
+  block(0.03, 15, .9, FARBE.gold, 'L+R'); block(23, 38, .45, FARBE.gruen, 'L−R'); block(38, 53, .45, FARBE.gruen, '');
+  g.strokeStyle = FARBE.rot; g.lineWidth = 3; g.beginPath(); g.moveTo(X(19), y1); g.lineTo(X(19), hoch(.2)); g.stroke(); g.lineWidth = 1;
+  g.fillStyle = FARBE.creme; g.fillText('Pilot', X(19) - 12, hoch(.2) - 5);
+  g.setLineDash([3, 3]); g.strokeStyle = FARBE.grau; g.strokeRect(X(55.6), hoch(.12), X(58.4) - X(55.6), y1 - hoch(.12)); g.setLineDash([]);
+  g.fillStyle = FARBE.grau; g.fillText('RDS', X(55.2), hoch(.12) - 5);
+  for (const k of [0, 15, 19, 23, 38, 53, 57]) g.fillText(k, X(k) - 6, h - 10);
+  g.fillText('kHz', x1 - 22, 14);
+}
+
+function preemphasis() {
+  const [g, w, h] = leinwand('cPre'), x0 = 34, x1 = w - 10, y0 = 10, y1 = h - 26, X = f => x0 + (Math.log10(f) - Math.log10(20)) / (Math.log10(20000) - Math.log10(20)) * (x1 - x0), Y = d => y1 - d / 20 * (y1 - y0);
+  g.strokeStyle = FARBE.gitter; g.fillStyle = FARBE.grau;
+  for (let d = 0; d <= 20; d += 5) { g.beginPath(); g.moveTo(x0, Y(d)); g.lineTo(x1, Y(d)); g.stroke(); g.fillText('+' + d, 6, Y(d) + 4); }
+  for (const f of [20, 100, 1000, 3180, 15000]) { g.beginPath(); g.moveTo(X(f), y0); g.lineTo(X(f), y1); g.stroke(); g.fillText(f >= 1000 ? de(f / 1000, f % 1000 ? 2 : 0) + ' k' : f, X(f) - 12, h - 8); }
+  g.fillText('dB / Hz', x0 + 4, y0 + 10);
+  for (const [tau, farbe] of [[75e-6, FARBE.grau], [50e-6, FARBE.gold]]) {
+    g.strokeStyle = farbe; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 120; i++) { const f = 20 * 1000 ** (i / 120); g[i ? 'lineTo' : 'moveTo'](X(f), Y(10 * Math.log10(1 + (2 * Math.PI * f * tau) ** 2))); }
+    g.stroke(); g.lineWidth = 1;
+  }
+}
+
+const MESSPUNKTE = [
+  { name:'Line-Out J4 – 1-kHz-Ton, Vollaussteuerung', tdiv:200e-6, vdiv:1, f:1000, kurven: () => [[t => 2.97 * Math.sin(2 * Math.PI * 1000 * t), FARBE.gold]], u:'2,1 V eff · 5,94 V ss',
+    hinweis:'Ausgang des PCM5102A hinter R10/C16. Massebezogen, kein Gleichanteil.' },
+  { name:'Sender-Eingang FM_L – nach Abschwächer', tdiv:200e-6, vdiv:0.2, f:1000, kurven: () => [[t => 0.535 * Math.sin(2 * Math.PI * 1000 * t), FARBE.gold]], u:'0,38 V eff · 1,07 V ss',
+    hinweis:'10 kΩ / 2,2 kΩ teilen auf 18 %. Damit bleibt der Eingang des QN8027 unter seiner Aussteuergrenze.' },
+  { name:'Stereo-Multiplexsignal – nur links ein Ton', tdiv:100e-6, vdiv:0.25, f:1000,
+    kurven: () => [[t => { const l = Math.sin(2 * Math.PI * 1000 * t); return 0.455 * l + 0.455 * l * Math.sin(2 * Math.PI * 38000 * t) + 0.09 * Math.sin(2 * Math.PI * 19000 * t); }, FARBE.gold]], u:'normiert auf 1 = voller Hub',
+    hinweis:'Entsteht im QN8027 und ist auf der Platine nicht abgreifbar. So sieht es am Demodulator eines Empfängers (oder im SDR) aus: die Hüllkurve folgt dem linken Kanal.' },
+  { name:'I2S – BCK, WS, DATA', tdiv:5e-6, vdiv:2, f:1411200,
+    kurven: () => { const bck = 1411200, bit = t => Math.floor(t * bck), muster = n => ((n * 2654435761 >>> 0) >> 13) & 1;
+      return [[t => 2.2 + 1.65 * ((t * bck % 1) < .5 ? 1 : 0), FARBE.gold], [t => -0.8 + 1.65 * ((bit(t) % 32) < 16 ? 0 : 1), FARBE.gruen], [t => -3.8 + 1.65 * muster(bit(t)), FARBE.rot]]; }, u:'3,3 V Logikpegel',
+    hinweis:'Gold: Bittakt 1,41 MHz (44,1 kHz × 2 × 16 Bit). Grün: Wortakt 44,1 kHz (links/rechts). Rot: Daten. Nur zu sehen, während Musik läuft.' },
+  { name:'Quarz 24 MHz', tdiv:20e-9, vdiv:0.2, f:24e6, kurven: () => [[t => 0.3 * Math.sin(2 * Math.PI * 24e6 * t), FARBE.gold]], u:'Amplitude angenommen',
+    hinweis:'Ein normaler Tastkopf (rund 10 pF) verstimmt den Quarz oder reißt die Schwingung ab. Besser die Sendefrequenz messen – sie hängt starr am Quarz.' },
+  { name:'UKW-Träger an J6 (50 Ω)', hf:true,
+    hinweis:'Braucht ein Oszilloskop mit mindestens 200 MHz Bandbreite und 50-Ω-Eingang. In Stellung 20 dB sind es nur wenige Millivolt – dafür ist der Spektrumanalysator das richtige Gerät.' },
+  { name:'Frequenzmodulation anschaulich (stark übertrieben)', tdiv:100e-6, vdiv:0.5, f:1000,
+    kurven: () => [[t => 1.2 * Math.sin(2 * Math.PI * 12000 * t - 7 * Math.cos(2 * Math.PI * 1000 * t)), FARBE.gold], [t => -2.6 + 0.7 * Math.sin(2 * Math.PI * 1000 * t), FARBE.gruen]], u:'Prinzipbild',
+    hinweis:'Grün der Ton, gold der Träger: Die Amplitude bleibt gleich, die Frequenz wandert mit dem Ton. Echt sind es 87,9 MHz mit höchstens ±75 kHz Hub – am Oszilloskop nicht zu erkennen.' },
+];
+function einheit(x, e) { const a = Math.abs(x); return a >= 1 ? de(x, 2) + ' ' + e : a >= 1e-3 ? de(x * 1e3, 1) + ' m' + e : a >= 1e-6 ? de(x * 1e6, 1) + ' µ' + e : de(x * 1e9, 1) + ' n' + e; }
+function oszi(z) {
+  oszi.z = z || oszi.z; z = oszi.z;
+  let p = MESSPUNKTE[+$('mp').value];
+  if (p.hf) {
+    const ueff = 10 ** ((z.u - z.att) / 20) * 1e-6, us = ueff * Math.SQRT2, stufen = [1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3, 100e-3, 200e-3, 500e-3];
+    p = { ...p, tdiv:5e-9, vdiv:stufen.find(s => s * 3 >= us) || 1, f:z.f, kurven: () => [[t => us * Math.sin(2 * Math.PI * z.f * t), FARBE.gold]], u:einheit(ueff, 'V') + ' eff · ' + einheit(2 * us, 'V') + ' ss' };
+  }
+  const [g, w, h] = leinwand('cOszi'), dx = w / 10, dy = h / 8;
+  g.strokeStyle = FARBE.gitter;
+  for (let i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(i * dx, 0); g.lineTo(i * dx, h); g.stroke(); }
+  for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(0, i * dy); g.lineTo(w, i * dy); g.stroke(); }
+  g.strokeStyle = FARBE.grau; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
+  for (const [fn, farbe] of p.kurven()) {
+    g.strokeStyle = farbe; g.lineWidth = 2; g.beginPath(); const N = Math.round(w * 3);
+    for (let i = 0; i <= N; i++) { const t = i / N * 10 * p.tdiv; g[i ? 'lineTo' : 'moveTo'](i / N * w, h / 2 - fn(t) / p.vdiv * dy); }
+    g.stroke(); g.lineWidth = 1;
+  }
+  $('oT').textContent = einheit(p.tdiv, 's') + ' / Teil'; $('oV').textContent = einheit(p.vdiv, 'V') + ' / Teil';
+  $('oF').textContent = p.f >= 1e6 ? de(p.f / 1e6, 2) + ' MHz' : de(p.f / 1e3, 2) + ' kHz'; $('oU').textContent = p.u; $('oHinweis').textContent = p.hinweis;
+}
+
+MESSPUNKTE.forEach((p, i) => $('mp').add(new Option(p.name, i)));
+$('sw').onclick = () => { frei = !frei; rechne(); };
+for (const id of ['f', 'pa', 'l', 'db', 'fm', 'hub']) $(id).oninput = rechne;
+$('mp').onchange = () => oszi();
+function alles() { rechne(); mpx(); preemphasis(); }
+window.addEventListener('resize', alles); alles();
+</script>
+</body>
+</html>

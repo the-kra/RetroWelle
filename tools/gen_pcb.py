@@ -36,15 +36,18 @@ PLACE = {
     # UKW-Sender
     "U3": (68, 43.3, 180), "Y1": (74.5, 47.5, 0), "C20": (73, 51, 0), "C21": (76.5, 51, 0),
     "C22": (74.5, 44, 0), "C23": (77.5, 44, 90), "C24": (66.5, 47.2, 0),
-    "L1": (72.6, 41.2, 0), "C25": (75.8, 41.2, 0), "R16": (79.2, 41.2, 90), "R17": (79.2, 37.5, 90), "R18": (76, 35.3, 0),
-    "J5": (81, 33.5, 0), "J6": (76, 30, 0),
+    "L1": (72.6, 41.2, 0), "C25": (75.8, 41.2, 0),
+    # Umgehungsschalter (um 180 Grad gedreht: Daempfungsglied rechts daneben), Antenne darueber
+    "SW3": (76, 29.5, 180), "R16": (82.3, 33.0, 90), "R17": (82.3, 29.5, 90), "R18": (82.3, 26.0, 90),
+    "J5": (66.5, 23.5, 0), "J6": (72, 23.8, 0),
 }
 SHOW_REF = ("U", "J", "SW", "D", "Y")
 SILK = [  # (Text, x, y, Groesse, Drehung)
-    ("RetroWelle", 60, 28.5, 2.2, 0), ("by kranzlab  -  v1.0", 60, 32, 1.1, 0),
-    ("WLAN / AirPlay / Bluetooth -> UKW", 60, 34.2, 0.9, 0),
+    ("RetroWelle", 56.5, 28.5, 2.2, 0), ("by kranzlab  -  v1.1", 56.5, 32, 1.1, 0),
+    ("WLAN / AirPlay / Bluetooth -> UKW", 56.5, 34.2, 0.9, 0),
     ("RESET", 33, 5, 0.8, 0), ("BOOT", 33, 11, 0.8, 0), ("USB-C 5V", 44, 10.3, 0.8, 0),
-    ("ON AIR", 25.3, 43.6, 0.8, 0), ("ANT", 81, 30.6, 0.8, 0),
+    ("0dB TEST", 73.3, 33.2, 0.8, 0), ("20dB", 79.0, 33.2, 0.8, 0),
+    ("ON AIR", 25.3, 43.6, 0.8, 0), ("ANT", 66.5, 21.3, 0.8, 0),
     ("OLED", 81.5, 9.3, 0.8, 0), ("G 3V3 SCL SDA", 84.1, 15.8, 0.8, 90),
     ("TASTER", 76.6, 9.3, 0.8, 0), ("G 3V3 A B", 74.4, 15.8, 0.8, 90),
     ("LINE", 56.6, 50.8, 0.8, 90), ("L", 60, 53.2, 0.8, 0), ("R", 67.62, 53.2, 0.8, 0),
@@ -111,7 +114,7 @@ def place(netfile, out_pcb, out_dsn):
         r = fp.Reference()
         r.SetTextSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8)))
         r.SetTextThickness(MM(0.12))
-        if not ref.startswith(SHOW_REF) or ref in ("J2", "J3", "J4", "J5", "J6", "J1", "D1", "SW1", "SW2", "Y1", "U3"):
+        if not ref.startswith(SHOW_REF) or ref in ("J2", "J3", "J4", "J5", "J6", "J1", "D1", "SW1", "SW2", "SW3", "Y1", "U3"):
             r.SetVisible(False)
     assert not todo, todo
 
@@ -147,6 +150,19 @@ def finish(in_pcb, ses, out_pcb):
     MM = pcbnew.FromMM
     board = pcbnew.LoadBoard(in_pcb)
     print("SES importiert:", pcbnew.ImportSpecctraSES(board, ses), "| Leiterbahnsegmente:", len(board.GetTracks()))
+    # lose Bahnstuecke entfernen, die der Autorouter manchmal stehen laesst
+    weg = 0
+    for _ in range(20):
+        board.BuildConnectivity()
+        con = board.GetConnectivity()
+        lose = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and con.TestTrackEndpointDangling(t)]
+        if not lose:
+            break
+        for t in lose:
+            board.Remove(t)
+        weg += len(lose)
+    if weg:
+        print("lose Bahnstuecke entfernt:", weg)
     gnd = board.FindNet("/GND") or board.FindNet("GND")
     assert gnd is not None, "Netz GND fehlt"
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):

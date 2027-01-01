@@ -22,6 +22,7 @@ const int PIN_A = 32, PIN_B = 33;                      // Taster gegen GND
 
 const uint8_t QN = 0x2C;                               // I2C-Adresse QN8027
 const uint8_t PA_TRGT = 20;                            // 20..75 -> 83..117 dBuV; 20 = kleinste Leistung
+// Schalter SW3 auf der Platine: "20dB" = Betrieb mit Antenne, "0dB TEST" = nur zum Messen an J6 (ohne Antenne).
 float frequenz = 87.9;                                 // MHz, freie Frequenz am Standort waehlen
 
 I2SStream i2s;

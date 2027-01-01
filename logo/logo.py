@@ -44,26 +44,22 @@ def wortmarke(farbe_wort, farbe_klein, farbe_welle):
 
 
 def skala(cx, cy, r, farben):
-    s = z.scheibe(r)
+    s = z.signet(r)
     t = lambda g: affinity.translate(g, cx, cy)
-    return [(t(s["ring"]), farben["ring"]), (t(s["feld"]), farben["feld"]), (t(s["striche"]), farben["striche"]),
-            (t(s["zeiger"]), farben["zeiger"]), (t(s["knopf"]), farben["knopf"]),
-            (t(z.scheibe(r * 0.55)["ring"].buffer(0)), farben["striche"])]
+    return [(t(s["ring"]), farben["ring"]), (t(s["welle"]), farben["welle"])]
 
 
 def main():
-    bunt = {"ring": z.GOLD, "feld": z.CREME, "striche": z.DUNKEL, "zeiger": z.ROT, "knopf": z.GOLD}
+    bunt = {"ring": z.GOLD, "welle": z.CREME}
     teile, bw = wortmarke(z.CREME, z.GOLD, z.GOLD)
     B, H = 150 + bw + 28, 130
     grund = [(z.rundrechteck(B, H, 22, B / 2, H / 2), z.GRUEN),
              (z.rundrechteck(B - 10, H - 10, 18, B / 2, H / 2).difference(z.rundrechteck(B - 13, H - 13, 16.5, B / 2, H / 2)), z.CREME)]
-    svg("retrowelle_logo.svg", B, H, grund + skala(78, 65, 50, bunt) + teile)
-    svg("retrowelle_signet.svg", 130, 130, [(z.rundrechteck(130, 130, 26, 65, 65), z.GRUEN)] + skala(65, 65, 50, bunt))
+    svg("retrowelle_logo.svg", B, H, grund + skala(78, 65, 44, bunt) + teile)
+    svg("retrowelle_signet.svg", 130, 130, [(z.rundrechteck(130, 130, 26, 65, 65), z.GRUEN)] + skala(65, 65, 44, bunt))
     mono = {k: z.DUNKEL for k in bunt}
-    mono["feld"] = "#FFFFFF"
-    mono["knopf"] = z.DUNKEL
     teile, _ = wortmarke(z.DUNKEL, z.DUNKEL, z.DUNKEL)
-    svg("retrowelle_logo_einfarbig.svg", B, H, skala(78, 65, 50, mono) + teile)
+    svg("retrowelle_logo_einfarbig.svg", B, H, skala(78, 65, 44, mono) + teile)
 
 
 if __name__ == "__main__":

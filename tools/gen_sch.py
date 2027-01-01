@@ -158,16 +158,22 @@ row(100, 93, [
     ("C24", "C", "10n", C0603, "+3V3", "GND"),
     ("L1", "L", "150nH", "Inductor_SMD:L_0603_1608Metric", "RFO", "GND"),
     ("C25", "C", "1n", C0603, "RFO", "RF1"),
-    ("R16", "R", "62R", R0603, "RF1", "GND"),
-    ("R17", "R", "240R", R0603, "RF1", "ANT"),
-    ("R18", "R", "62R", R0603, "ANT", "GND"),
+    ("R16", "R", "62R", R0603, "ATT_IN", "GND"),
+    ("R17", "R", "240R", R0603, "ATT_IN", "ATT_OUT"),
+    ("R18", "R", "62R", R0603, "ATT_OUT", "GND"),
 ])
 part("J5", "Connector_Generic:Conn_01x01", "Antennendraht", "Connector_Wire:SolderWire-0.5sqmm_1x01_D0.9mm_OD2.1mm", 152, 76, {"1": "ANT"})
 part("J6", "Connector:Conn_Coaxial", "U.FL Messen", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", 152, 84, {"1": "ANT", "2": "GND"})
 
+# Umgehung des Daempfungsglieds zum Messen: Schiebeschalter DPDT trennt das Daempfungsglied beidseitig ab
+heading("SW3: Daempfung 20 dB (Betrieb)  |  0 dB (nur Messen an J6!)", 140, 50)
+part("SW3", "Switch:SW_Slide_DPDT", "20dB / 0dB", "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN", 150, 58,
+     {"2": "RF1", "1": "ATT_IN", "3": "RF_BYP", "5": "ANT", "4": "ATT_OUT", "6": "RF_BYP"})
+
 NOTES = [
     ("Sendeleistung: QN8027 liefert 83-120 dBuV. R16/R17/R18 = 20-dB-Daempfungsglied, damit mit kurzer Drahtantenne", 6, 110),
     ("die in der EU fuer UKW-Kleinstsender erlaubten 50 nW ERP eingehalten werden. Antenne: 10-20 cm Draht im Sockel.", 6, 112),
+    ("SW3 auf 0 dB ueberbrueckt das Daempfungsglied: nur mit Messgeraet/50-Ohm-Abschluss an J6, nie mit Antenne senden.", 6, 114),
     ("I2S: BCK=IO26, WS=IO25, DATA=IO27 | I2C: SDA=IO21, SCL=IO22 | ON AIR=IO4 | DAC-Mute=IO13 | Taster=IO32/IO33", 100, 65),
 ]
 
@@ -244,7 +250,7 @@ def build():
 
     out = ["(kicad_sch", "(version 20250114)", '(generator "eeschema")', '(generator_version "9.0")',
            '(uuid "%s")' % ROOT_UUID, '(paper "A3")',
-           '(title_block (title "RetroWelle - Streaming-Empfaenger mit UKW-Sender") (rev "1.0") (company "kranzlab")'
+           '(title_block (title "RetroWelle - Streaming-Empfaenger mit UKW-Sender") (rev "1.1") (company "kranzlab")'
            ' (comment 1 "WLAN / AirPlay / Bluetooth  ->  UKW 87,5-108 MHz fuer alte Radios")'
            ' (comment 2 "Erzeugt mit tools/gen_sch.py - nicht von Hand aendern"))',
            "(lib_symbols"]
@@ -258,7 +264,7 @@ def build():
     pro = {"meta": {"filename": NAME + ".kicad_pro", "version": 1},
            "board": {"design_settings": {"rules": {
                "min_clearance": 0.15, "min_through_hole_diameter": 0.2, "min_hole_clearance": 0.15,
-               "min_copper_edge_clearance": 0.3, "min_track_width": 0.2, "min_via_diameter": 0.45}}},
+               "min_copper_edge_clearance": 0.3, "min_resolved_spokes": 1, "min_track_width": 0.2, "min_via_diameter": 0.45}}},
            "net_settings": {"classes": [{"name": "Default", "clearance": 0.15, "track_width": 0.25,
                                          "via_diameter": 0.6, "via_drill": 0.3}]},
            "sheets": [[ROOT_UUID, "Root"]]}

@@ -58,6 +58,16 @@ def scheibe(r):
     return {"ring": ring, "feld": feld, "striche": unary_union(striche), "zeiger": zeiger, "knopf": knopf}
 
 
+def signet(r):
+    """Schlichtes Zeichen: duenner Ring mit einem Wellenpaket. Liefert dict mit ring, welle."""
+    ring = Point(0, 0).buffer(r, 96).difference(Point(0, 0).buffer(0.88 * r, 96))
+    pts = []
+    for i in range(241):
+        x = (-0.66 + 1.32 * i / 240) * r
+        pts.append((x, 0.52 * r * math.exp(-(x / (0.36 * r)) ** 2) * math.cos(2 * math.pi * x / (0.40 * r))))
+    return {"ring": ring, "welle": LineString(pts).buffer(0.06 * r, cap_style=1, join_style=1)}
+
+
 def welle(x0, x1, y, amp, perioden, dicke, ausklingen=True):
     """Sinuswelle als Band; wird nach rechts kleiner (ausklingende Funkwelle)."""
     pts = []

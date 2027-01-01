@@ -6,7 +6,7 @@ Die Platine liegt im Sockel, die Sendeantenne (Draht) laeuft direkt unter der De
 also wenige Zentimeter unter dem Radio. So reicht die erlaubte Kleinstleistung sicher aus.
 
   Oberteil  240 x 110 x 26 mm, Salbeigruen, oben gefast; wird mit der Deckflaeche auf dem Druckbett gedruckt
-            Front mit buendigen Einlagen (0,8 mm): Skalenscheibe + Schriftzug in Gold, Ziergitter + Lampe in Creme
+            Front mit buendigen Einlagen (0,8 mm): Ring + Schriftzug in Gold, Wellenzeichen, Ziergitter + Lampe in Creme
             hinten Fenster fuer USB-C, innen Halter fuer die ON-AIR-LED (3 mm) und Rinne fuer den Antennendraht
   Boden     Platte mit 4 Saeulen fuer die Platine (M3 selbstschneidend) und 4 Senkschrauben M3x10 ins Oberteil
 
@@ -91,11 +91,10 @@ def front_motiv(B, H):
     """Einlagen der Front als Flaechen (x, z). Liefert (creme, gold, led_x, led_z)."""
     zm = H / 2
     xr = B / 2 - 14.0                               # so weit ist die Front eben
-    s = zc.scheibe(8.5)
+    s = zc.signet(8.5)
     t = lambda g: affinity.translate(g, -xr + 9.5, zm)
-    zeiger = s["zeiger"].buffer(0.15)
-    gold = [t(s["ring"]), t(zeiger), t(s["knopf"])]
-    creme = [t(s["feld"].difference(unary_union([s["striche"].buffer(0.15), zeiger.buffer(0.35), s["knopf"].buffer(0.35)])))]
+    gold = [t(s["ring"])]
+    creme = [t(s["welle"])]
     wort, bw = zc.text("RETROWELLE", 7.0, 0.16, mitte=False)
     x0 = -xr + 24.0
     gold.append(affinity.translate(wort, x0, zm - 1.2))
