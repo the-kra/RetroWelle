@@ -49,7 +49,7 @@
   th { color:var(--gold); font-weight:600; }
   code { background:rgba(0,0,0,.25); padding:1px 5px; border-radius:5px; }
   .videos { display:flex; flex-wrap:wrap; gap:18px; justify-content:center; }
-  .videos figure { margin:0; width:min(100%, 300px); text-align:center; }
+  .videos figure { margin:0; width:min(100%, 205px); text-align:center; font-size:.9rem; }
   .videos video { display:block; width:100%; border-radius:14px; background:#000; aspect-ratio:9/16; margin-bottom:8px; }
   .videos p { flex-basis:100%; text-align:center; margin:0; }
   .kette { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; }
@@ -66,7 +66,7 @@
 <body>
 <header><div><h1>Lernpfad UKW-Sender</h1><nav class="seiten"><a href="index.html">Projekt</a><a class="hier" href="antenne.html">Lernpfad</a><a href="messlabor.html">Messlabor</a></nav></div></header>
 <nav class="pfad"><div>
-  <a href="#s1"><b>1</b> Aha</a><a href="#s2"><b>2</b> Modulation</a><a href="#s3"><b>3</b> Endstufe</a><a href="#s4"><b>4</b> Dämpfungsglied</a><a href="#s5"><b>5</b> Antenne</a><a href="#s6"><b>6</b> Empfang</a><a href="#s7"><b>7</b> Fragen</a>
+  <a href="#s1"><b>1</b> Aha</a><a href="#s2"><b>2</b> Frequenz und Modulation</a><a href="#s3"><b>3</b> Endstufe</a><a href="#s4"><b>4</b> Dämpfungsglied</a><a href="#s5"><b>5</b> Antenne</a><a href="#s6"><b>6</b> Empfang</a><a href="#s7"><b>7</b> Fragen</a>
 </div></nav>
 <main>
 <p class="klein" style="margin-top:18px">Sieben Stationen, von „Ah, so geht das“ bis zur Rechnung. Jede Station steht für sich; wer nur das Prinzip will, hört nach Station 1 auf. Zum Rechnen und Messen geht es ins <a href="messlabor.html">Messlabor</a>.</p>
@@ -77,12 +77,16 @@
   <p class="klein">Das ist so geplant, aber noch nicht aufgebaut. Ob die Lautstärke und Rauschfreiheit am Radio reichen, zeigt erst der Versuch; dafür ist die Dämpfung in Stufen schaltbar.</p>
 </div>
 
-<h2>1 · Aha: zwei kurze Videos</h2>
+<h2>1 · Aha: vier kurze Videos</h2>
 <div class="karte videos">
-  <figure><video src="reel_senden.mp4" poster="reel_senden.jpg" controls playsinline preload="none"></video>
-    <figcaption><b>Teil 1: Senden</b><br>Schwingung, Modulation, Amplitude, Abstrahlung</figcaption></figure>
-  <figure><video src="reel_empfangen.mp4" poster="reel_empfangen.jpg" controls playsinline preload="none"></video>
-    <figcaption><b>Teil 2: Empfangen</b><br>Antenne, Schwingkreis, Begrenzer, Demodulator, Lautsprecher</figcaption></figure>
+  <figure><video src="reel_1.mp4" poster="reel_1.jpg" controls playsinline preload="none"></video>
+    <figcaption><b>1 · Die Trägerwelle</b><br>Quarz, Regelschleife, Frequenz einstellen</figcaption></figure>
+  <figure><video src="reel_2.mp4" poster="reel_2.jpg" controls playsinline preload="none"></video>
+    <figcaption><b>2 · Die Modulation</b><br>AM und FM, Amplitude, Dämpfung</figcaption></figure>
+  <figure><video src="reel_3.mp4" poster="reel_3.jpg" controls playsinline preload="none"></video>
+    <figcaption><b>3 · Durch die Luft</b><br>Abstrahlen am Draht, Auffangen an der Antenne</figcaption></figure>
+  <figure><video src="reel_4.mp4" poster="reel_4.jpg" controls playsinline preload="none"></video>
+    <figcaption><b>4 · Im Radio</b><br>Empfangsfenster, Begrenzer, Demodulator, Lautsprecher</figcaption></figure>
   <p class="klein">Hochformat, mit Ton. Gerechnete Animationen, keine Aufnahmen; die Sprecherstimme ist künstlich erzeugt (ElevenLabs).</p>
 </div>
 
@@ -103,7 +107,21 @@
   </ol>
 </div>
 
-<h2 id="s2">2 · Vom Ton zur Funkwelle: die Modulation</h2>
+<h2 id="s2">2 · Die Trägerwelle: woher die Sendefrequenz kommt</h2>
+<div class="karte">
+  <div class="kette"><span>Quarz Y1<br>24 MHz fest</span><i>→</i><span>Vergleicher</span><i>→</i><span>Oszillator<br>verstellbar</span><i>→</i><span>87,9 MHz<br>zur Endstufe</span><i>↺</i><span>Teiler<br>zurück zum Vergleicher</span></div>
+  <ol>
+    <li><b>Der Quarz Y1</b> schwingt mit 24 MHz – sehr genau, aber eben nur mit dieser einen Frequenz.</li>
+    <li><b>Ein zweiter Oszillator im Sender-IC</b> erzeugt die eigentliche Sendefrequenz. Er lässt sich über eine Spannung verstimmen, ist für sich allein aber ungenau und würde wandern.</li>
+    <li><b>Die Regelschleife (PLL)</b> verbindet beide: Sie teilt die Frequenz des Oszillators durch eine einstellbare Zahl, vergleicht das Ergebnis mit dem Quarztakt und regelt nach, bis beides zusammenpasst. Andere Teilerzahl, andere Sendefrequenz – aber immer so genau wie der Quarz.</li>
+    <li><b>Eingestellt wird per Programm:</b> Der ESP32 schreibt über I²C eine Kanalnummer in zwei Register des QN8027:<br>
+      <code>f = 76 MHz + Kanal · 0,05 MHz</code> – Kanal 238 ergibt 87,9 MHz.</li>
+    <li><b>Umstellen am Gerät:</b> In der Testfirmware verstellen zwei Taster an J3 die Frequenz in Schritten von 0,1 MHz zwischen 87,5 und 108 MHz; der Wert bleibt nach dem Ausschalten gespeichert.</li>
+  </ol>
+  <p class="klein">Einen Drehkondensator oder Trimmer wie in alten Sendern gibt es hier nicht: Die Frequenz ist eine Zahl. Wie der QN8027 die Musik intern in die Regelschleife einspeist, steht nicht im ausgewerteten Teil des Datenblatts; üblich ist, dass die Schleife nur den Mittelwert festhält und das schnelle Pendeln durch die Musik durchlässt.</p>
+</div>
+
+<h2>2 · Vom Ton zur Funkwelle: die Modulation</h2>
 <div class="karte">
   <canvas id="fm" height="260"></canvas>
   <div class="leiste">
@@ -338,6 +356,17 @@
   <p class="klein">Deshalb steht das Radio direkt auf dem Sockel: Dort ist das Feld am stärksten, und der schwache Sender reicht.</p>
 </div>
 <div class="karte">
+  <h3>Die Frequenz pendelt doch – wie kann das Radio fest eingestellt sein?</h3>
+  <canvas id="fenster" height="250"></canvas>
+  <div class="leiste"><label>Lautstärke der Musik <input id="fhub" type="range" min="0" max="100" value="80"></label></div>
+  <p>Das Radio hört nicht auf einen Punkt, sondern auf ein <b>Fenster</b> von rund 200 kHz Breite. Die Zahl auf der Skala ist die <b>Mitte</b> dieses Fensters. Der Sender pendelt darin um höchstens ±75 kHz – das sind weniger als 0,1 % von 87,9 MHz, also zwischen 87,825 und 87,975 MHz.</p>
+  <ul>
+    <li><b>Das Pendeln ist die Musik.</b> Der Demodulator misst, wie weit die Frequenz gerade von der Mitte weg ist: genau in der Mitte heißt Stille, am Rand heißt lauteste Stelle.</li>
+    <li><b>Die Filter sind breit genug.</b> Sie lassen das ganze Fenster durch, sperren aber die Nachbarsender. Deshalb liegen UKW-Sender in derselben Gegend einige hundert Kilohertz auseinander.</li>
+    <li><b>Knapp daneben eingestellt</b> klingt es verzerrt: Dann stößt der Sender beim Pendeln an den Fensterrand.</li>
+  </ul>
+</div>
+<div class="karte">
   <h3>Was das Radio mit der Spannung macht</h3>
   <div class="kette"><span>Antenne</span><i>→</i><span>Schwingkreis</span><i>→</i><span>Mischer</span><i>→</i><span>Verstärker + Begrenzer</span><i>→</i><span>Demodulator</span><i>→</i><span>Tonverstärker</span><i>→</i><span>Lautsprecher</span></div>
   <ol>
@@ -351,9 +380,9 @@
   <p class="klein">So arbeiten UKW-Radios im Allgemeinen. Wie das Ingelen-Radio im Einzelnen aufgebaut ist, habe ich nicht nachgesehen.</p>
 </div>
 
-<h2 id="s7">7 · Verstanden? Neun Fragen zum Anklicken</h2>
+<h2 id="s7">7 · Verstanden? Elf Fragen zum Anklicken</h2>
 <div id="quiz"></div>
-<div class="karte"><b id="punkte">0 von 9 richtig</b></div>
+<div class="karte"><b id="punkte">0 von 11 richtig</b></div>
 
 </main>
 <script>
@@ -443,6 +472,26 @@ function zeichneFm() {
     g.stroke(); }
   if (st) { g.fillStyle = '#E0705A'; g.fillText(am ? 'Störung steckt in der Hüllkurve – man hört sie' : 'Störung nur in der Höhe – wird abgeschnitten', 10, 252); }
 }
+// Empfangsfenster: der Sender pendelt um die eingestellte Mitte
+function zeichneFenster() {
+  const c = $('fenster'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 250;
+  if (c.width !== Math.round(w * r)) { c.width = w * r; c.height = h * r; }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px system-ui, sans-serif'; g.lineJoin = 'round';
+  const hub = +$('fhub').value / 100, m = w / 2, px = Math.min(1.1, w / 520), pos = tt => hub * Math.sin(2 * Math.PI * 0.32 * tt), ky = x => m + x * px;
+  g.fillStyle = 'rgba(200,164,82,.16)'; g.strokeStyle = F.gold; g.lineWidth = 1.5;
+  g.fillRect(ky(-100), 30, 200 * px, 100); g.strokeRect(ky(-100), 30, 200 * px, 100);
+  g.strokeStyle = F.creme; g.beginPath(); g.moveTo(0, 130); g.lineTo(w, 130); g.stroke();
+  g.fillStyle = F.creme; g.textAlign = 'center';
+  g.fillText('Fenster des Radios: 200 kHz', m, 20); g.fillText('87,9 MHz', m, 148);
+  g.fillText('−75 kHz', ky(-75), 148); g.fillText('+75 kHz', ky(75), 148);
+  g.strokeStyle = '#78826F'; g.lineWidth = 5;
+  for (const n of [-200, 200]) if (ky(n) > 8 && ky(n) < w - 8) { g.beginPath(); g.moveTo(ky(n), 130); g.lineTo(ky(n), 70); g.stroke(); g.fillStyle = '#9AA58E'; g.fillText('Nachbar', ky(n), 162); }
+  g.strokeStyle = F.gold; g.lineWidth = 7; g.beginPath(); g.moveTo(ky(75 * pos(t)), 130); g.lineTo(ky(75 * pos(t)), 44); g.stroke();
+  g.textAlign = 'left'; g.fillStyle = '#A9BC92'; g.fillText('Ton am Ausgang des Demodulators', 10, 186);
+  g.strokeStyle = '#A9BC92'; g.lineWidth = 3; g.beginPath();
+  for (let x = 0; x <= w - 20; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 215 - 26 * pos(t - (w - 20 - x) / 110));
+  g.stroke(); g.beginPath(); g.arc(w - 20, 215 - 26 * pos(t), 5, 0, 7); g.fillStyle = '#A9BC92'; g.fill();
+}
 // Daempfung wirkt auf die Hoehe, nicht auf die Frequenz
 function zeichneDaempf() {
   const c = $('daempf'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 230;
@@ -459,7 +508,7 @@ function zeichneDaempf() {
   g.textAlign = 'right'; g.fillText('zur Antenne: Spannung ' + (100 * k).toLocaleString('de-AT', { maximumFractionDigits: 1 }) + ' %, Leistung ' + (100 * k * k).toLocaleString('de-AT', { maximumFractionDigits: 2 }) + ' %', w - 10, 18);
   g.fillText('Abstände gleich – Höhe kleiner', w - 10, 222); g.textAlign = 'left';
 }
-(function schleife() { zeichneDaempf(); zeichneFm(); requestAnimationFrame(schleife); })();
+(function schleife() { zeichneFenster(); zeichneDaempf(); zeichneFm(); requestAnimationFrame(schleife); })();
 
 // Fragen
 const FRAGEN = [
@@ -481,6 +530,10 @@ const FRAGEN = [
    'Das elektrische Feld bewegt die Elektronen im Metall – Senden rückwärts. Ein Ferritstab nutzt stattdessen das magnetische Feld (Induktion).'],
   ['Was verändert das Dämpfungsglied an der Funkwelle?', ['die Frequenz – die Musik wird tiefer', 'die Amplitude – die Welle wird schwächer, die Musik bleibt gleich', 'beides'], 1,
    'Widerstände teilen nur die Spannung herunter. Die Frequenz bleibt unberührt; bei 20 dB bleiben 10 % der Spannung und 1 % der Leistung.'],
+  ['Woher hat der Sender seine genaue Frequenz von 87,9 MHz?', ['von einem Drehkondensator, den man von Hand abgleicht', 'von einem 24-MHz-Quarz und einer Regelschleife, die einen verstellbaren Oszillator festhält', 'aus dem WLAN'], 1,
+   'Die Regelschleife (PLL) teilt die Oszillatorfrequenz herunter, vergleicht sie mit dem Quarz und regelt nach. Welche Frequenz, sagt der ESP32 als Kanalnummer.'],
+  ['Die Frequenz pendelt bei FM. Warum empfängt ein fest eingestelltes Radio den Sender trotzdem?', ['es dreht automatisch am Knopf mit', 'es hört auf ein Fenster von rund 200 kHz, und der Sender pendelt nur ±75 kHz um die Mitte', 'gar nicht – deshalb rauscht es'], 1,
+   'Eingestellt wird die Mitte. Das Pendeln innerhalb des Fensters ist genau das, was der Demodulator als Ton ausgibt.'],
 ];
 let richtig = 0;
 FRAGEN.forEach(([frage, antworten, loesung, erkl], n) => {

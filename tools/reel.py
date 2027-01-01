@@ -1,9 +1,12 @@
-"""Rendert zwei vertonte Erklaervideos (hochkant 1080 x 1920):
+"""Rendert vier vertonte Erklaervideos (hochkant 1080 x 1920) nach docs/reel_1.mp4 ... reel_4.mp4:
 
-  docs/reel_senden.mp4      Teil 1: Schwingung, Modulation (AM/FM), Rolle der Amplitude, Abstrahlung
-  docs/reel_empfangen.mp4   Teil 2: Antenne, Schwingkreis, Begrenzer, Demodulator, Lautsprecher
+  1  Die Traegerwelle: Schwingung, Quarz und Regelschleife, Frequenz einstellen
+  2  Die Modulation:   AM und FM, Rolle der Amplitude, Daempfung
+  3  Durch die Luft:   Abstrahlung am Draht, Empfang an der Antenne
+  4  Im Radio:         Schwingkreis, Empfangsfenster, Begrenzer, Demodulator, Lautsprecher
 
-Aufruf:  python tools/reel.py            beide Videos
+Aufruf:  python tools/reel.py            alle vier Videos
+         python tools/reel.py 2 4        nur diese Teile
          python tools/reel.py probe      nur Einzelbilder in build/reel_probe/ (ohne Stimme)
 
 Stimme: ElevenLabs (Multilingual v2), Schluessel in ~/.elevenlabs_key; die Sprachdateien werden in
@@ -32,6 +35,7 @@ EL_STIMME = "XB0fDUnXU5powFXDhCwa"                     # Charlotte
 EL_STIL = {"stability": 0.5, "similarity_boost": 0.75, "style": 0.1, "use_speaker_boost": True}
 CACHE = ROOT / "tools" / "stimme"
 _fonts = {}
+NR = [1]                                               # Nummer der laufenden Szene im Kopf
 
 
 # ------------------------------------------------------------------ Zeichenhilfen
@@ -111,16 +115,120 @@ def stoer(x, t):                                       # Stoerungen, die an der 
 XS = range(40, W - 39, 2)
 
 
+def titel(haupt, unter):
+    def f(d, t, a):
+        signet(d, t, a)
+        text(d, haupt, 980, 74, CREME, a)
+        text(d, unter, 1250, 44, GOLD, a)
+        marke(d, a)
+    return f
+
+
+def schluss(gross, klein, weiter):
+    def f(d, t, a):
+        text(d, gross, 540, 80, CREME, a)
+        text(d, klein, 800, 48, GOLD, a)
+        linie(d, [(x, 1040 - 40 * math.exp(-((x - 540) / 380) ** 2) * math.sin(2 * math.pi * (x / 150 - t * 0.6))) for x in range(140, 941, 4)], GOLD, 9, a)
+        text(d, weiter, 1220, 54, CREME, a)
+        marke(d, a)
+    return f
+
+
+def pfeil(d, pts, farbe, a):
+    linie(d, pts, farbe, 5, a)
+    (x0, y0), (x1, y1) = pts[-2], pts[-1]
+    w = math.atan2(y1 - y0, x1 - x0)
+    for dw in (2.6, -2.6):
+        linie(d, [(x1, y1), (x1 + 22 * math.cos(w + dw), y1 + 22 * math.sin(w + dw))], farbe, 5, a)
+
+
+def block(d, x0, y0, x1, y1, zeilen, a, rand=GRUEN, size=38):
+    kasten(d, x0, y0, x1, y1, 18, DGRUEN, a, rand=rand)
+    n = zeilen.count("\n") + 1
+    text(d, zeilen, (y0 + y1) / 2 - n * size * 0.62, size, CREME, a, x=(x0 + x1) / 2)
+
+
+def s_quarz(d, t, a):
+    kopf(d, NR[0], "Ein Quarz gibt\nden Takt", a)
+    block(d, 120, 560, 460, 690, "Quarz\n24 MHz fest", a, rand=GOLD)
+    linie(d, [(x, 625 - 40 * math.sin(2 * math.pi * (x / 110 - t * 0.8))) for x in range(500, 961, 2)], GOLD, 6, a)
+    block(d, 370, 820, 710, 940, "Vergleicher", a)
+    block(d, 120, 1080, 460, 1210, "Oszillator\nverstellbar", a)
+    wackel = 0.22 * math.exp(-t * 0.55) * math.sin(t * 3.2)
+    linie(d, [(x, 1145 - 40 * math.sin(2 * math.pi * ((x - 500) / (34 * (1 + wackel)) - t * 2.4))) for x in range(500, 961, 2)], CREME, 5, a)
+    pfeil(d, [(290, 690), (290, 760), (540, 760), (540, 820)], GOLD, a)
+    pfeil(d, [(200, 1080), (200, 880), (370, 880)], CREME, a)
+    pfeil(d, [(620, 940), (620, 1010), (400, 1010), (400, 1080)], ROT, a)
+    text(d, "geteilt", 940, 32, CREME, a, x=110)
+    text(d, "regelt nach", 990, 34, ROT, a, x=800)
+    text(d, "Die Regelschleife (PLL) hält\nden Oszillator fest", 1370, 44, CREME, a)
+    text(d, "so genau wie der Quarz", 1560, 52, GOLD, a)
+
+
+def s_kanal(d, t, a):
+    kopf(d, NR[0], "Der Chip bekommt\ndie Frequenz als Zahl", a)
+    q = min(1.0, t / 2.5)
+    q = 1 - (1 - q) ** 3
+    f = 98.0 + (87.9 - 98.0) * q
+    text(d, ("%.1f MHz" % f).replace(".", ","), 560, 96, GOLD, a)
+    x0, x1, y = 120, 960, 820
+    fx = lambda mhz: x0 + (x1 - x0) * (mhz - 87.5) / 20.5
+    linie(d, [(x0, y), (x1, y)], CREME, 4, a)
+    for i in range(42):
+        mhz = 87.5 + i * 0.5
+        linie(d, [(fx(mhz), y), (fx(mhz), y - (26 if i % 5 == 1 else 12))], CREME, 3, a * 0.8)
+    for mhz in (88, 93, 98, 103, 108):
+        text(d, str(mhz), y + 14, 32, CREME, a * 0.8, x=fx(mhz))
+    d.polygon([(fx(f) * S, (y - 34) * S), ((fx(f) - 20) * S, (y - 80) * S), ((fx(f) + 20) * S, (y - 80) * S)], fill=mix(ROT, a))
+    block(d, 130, 1030, 430, 1160, "ESP32", a)
+    block(d, 650, 1030, 950, 1160, "Sender-Chip\nQN8027", a, rand=GOLD, size=32)
+    pfeil(d, [(430, 1095), (650, 1095)], GOLD, a)
+    text(d, "Kanal 238", 1030, 32, GOLD, a, x=540)
+    text(d, "76 MHz + 238 × 0,05 MHz = 87,9 MHz", 1280, 40, CREME, a)
+    text(d, "Zwei Taster stellen um –\nin Schritten von 0,1 MHz", 1420, 44, CREME, a)
+    text(d, "87,5 bis 108 MHz", 1600, 52, GOLD, a)
+
+
+def s_daempf(d, t, a):
+    kopf(d, NR[0], "Zu stark?\nDämpfen", a)
+    w = lambda x: math.sin(2 * math.pi * x / 44 - 4.5 * math.cos(2 * math.pi * u(x, t)))
+    text(d, "vom Sender", 640, 38, CREME, a, x=250)
+    text(d, "zur Antenne", 640, 38, CREME, a, x=830)
+    linie(d, [(x, 900 - 150 * w(x)) for x in range(50, 441, 2)], GOLD, 6, a)
+    block(d, 460, 830, 620, 970, "20 dB", a, rand=GOLD)
+    linie(d, [(x, 900 - 15 * w(x)) for x in range(640, 1031, 2)], GOLD, 6, a)
+    for x, z in ((250, "Spannung 100 %"), (830, "Spannung 10 %")):
+        text(d, z, 1110, 36, CREME, a, x=x)
+    text(d, "Leistung 1 %", 1160, 36, CREME, a, x=830)
+    text(d, "Widerstände machen nur\ndie Höhe kleiner", 1330, 46, CREME, a)
+    text(d, "Abstände gleich – Musik bleibt", 1520, 48, GOLD, a)
+    text(d, "Nur die Reichweite sinkt", 1610, 44, CREME, a)
+
+
+def e_fenster(d, t, a):
+    kopf(d, NR[0], "Das Radio hört\nauf ein Fenster", a)
+    pos = lambda tt: math.sin(2 * math.pi * 0.32 * tt)
+    y = 1000
+    linie(d, [(70, y), (1010, y)], CREME, 4, a)
+    kasten(d, 390, 640, 690, y, 26, mix(GOLD, 0.16), a, rand=GOLD)
+    text(d, "Fenster: 200 kHz", 570, 40, GOLD, a)
+    for x in (150, 930):
+        linie(d, [(x, y), (x, 800)], GRAU, 12, a)
+        text(d, "Nachbar", y + 16, 32, GRAU, a, x=x)
+    sx = 540 + 105 * pos(t)
+    linie(d, [(sx, y), (sx, 690)], GOLD, 16, a)
+    linie(d, [(540, y), (540, y + 26)], CREME, 4, a)
+    text(d, "87,9 MHz", y + 34, 36, CREME, a, x=540)
+    linie(d, [(140 + i * 4, 1260 - 70 * pos(t - (200 - i) * 4 / 260)) for i in range(201)], GRUEN, 9, a)
+    kreis(d, 940, 1260 - 70 * pos(t), 14, GRUEN, a)
+    text(d, "Ton", 1140, 36, GRUEN, a, x=180)
+    text(d, "Der Sender pendelt im Fenster –\nweniger als ein Tausendstel", 1420, 44, CREME, a)
+    text(d, "Das Pendeln ist die Musik", 1600, 52, GOLD, a)
+
+
 # ------------------------------------------------------------------ Teil 1: Senden
-def s_titel(d, t, a):
-    signet(d, t, a)
-    text(d, "Wie kommt Musik\ndurch die Luft?", 980, 80, CREME, a)
-    text(d, "Teil 1: So sendet ein UKW-Sender", 1250, 44, GOLD, a)
-    marke(d, a)
-
-
 def s_schwingung(d, t, a):
-    kopf(d, 1, "Im Sender-Chip schwingt\neine Spannung", a)
+    kopf(d, NR[0], "Im Sender-Chip schwingt\neine Spannung", a)
     linie(d, [(x, 960 - 190 * math.sin(2 * math.pi * (x / 400 - t * 0.9))) for x in XS], GOLD, 12, a)
     linie(d, [(40, 960), (W - 40, 960)], CREME, 2, a * 0.3)
     y = 1260
@@ -133,7 +241,7 @@ def s_schwingung(d, t, a):
 
 
 def s_am(d, t, a):
-    kopf(d, 2, "Wie kommt die Musik\nauf die Welle?", a)
+    kopf(d, NR[0], "Wie kommt die Musik\nauf die Welle?", a)
     text(d, "Ton", 610, 40, GRUEN, a)
     linie(d, [(x, 760 - 70 * ton(x, t)) for x in XS], GRUEN, 9, a)
     text(d, "Idee 1: die Höhe ändern", 930, 42, CREME, a)
@@ -144,7 +252,7 @@ def s_am(d, t, a):
 
 
 def s_fm(d, t, a):
-    kopf(d, 3, "UKW verschiebt\ndie Frequenz", a)
+    kopf(d, NR[0], "UKW verschiebt\ndie Frequenz", a)
     text(d, "Ton", 610, 40, GRUEN, a)
     linie(d, [(x, 790 - 90 * ton(x, t)) for x in XS], GRUEN, 10, a)
     text(d, "Funkwelle", 990, 40, GOLD, a)
@@ -165,7 +273,7 @@ def abschneiden(d, t, a, oben, unten):
 
 
 def s_amplitude(d, t, a):
-    kopf(d, 4, "Und die Höhe\nder Welle?", a)
+    kopf(d, NR[0], "Und die Höhe\nder Welle?", a)
     abschneiden(d, t, a, "Störungen zupfen an der Höhe", "Das Radio schneidet sie ab")
     text(d, "Amplitude = Stärke und Reichweite", 1440, 44, CREME, a)
     text(d, "Die Musik steckt in der Frequenz", 1600, 48, GOLD, a)
@@ -205,31 +313,16 @@ def geraet(d, t, a, radio=1.0, ringe=1.0, empfang=0.0, magnet=0.0):
 
 
 def s_abstrahlen(d, t, a):
-    kopf(d, 5, "Der Draht\nstrahlt ab", a)
+    kopf(d, NR[0], "Der Draht\nstrahlt ab", a)
     geraet(d, t, a, radio=0.25, ringe=1.0, magnet=1.0)
     text(d, "elektrisches Feld", 700, 40, GOLD, a)
     text(d, "magnetisches Feld", 1410, 40, BLAU, a)
     text(d, "Ladungen pendeln im Draht –\nbeide Felder wandern als Funkwelle davon", 1520, 40, CREME, a)
 
 
-def s_schluss(d, t, a):
-    text(d, "15 cm Draht.", 560, 96, CREME, a)
-    text(d, "Mehr ist die Sendeantenne nicht.", 720, 50, GOLD, a)
-    linie(d, [(x, 1010 - 40 * math.exp(-((x - 540) / 380) ** 2) * math.sin(2 * math.pi * (x / 150 - t * 0.6))) for x in range(140, 941, 4)], GOLD, 9, a)
-    text(d, "Teil 2: Was das Radio\ndaraus macht", 1200, 56, CREME, a)
-    marke(d, a)
-
-
 # ------------------------------------------------------------------ Teil 2: Empfangen
-def e_titel(d, t, a):
-    signet(d, t, a)
-    text(d, "Wie wird aus der\nFunkwelle wieder Musik?", 980, 72, CREME, a)
-    text(d, "Teil 2: So empfängt ein UKW-Radio", 1250, 44, GOLD, a)
-    marke(d, a)
-
-
 def e_antenne(d, t, a):
-    kopf(d, 1, "Die Welle trifft\ndie Antenne", a)
+    kopf(d, NR[0], "Die Welle trifft\ndie Antenne", a)
     ax = 700
     for i in range(7):                                       # Wellenfronten von links
         x = 60 + (t * 120 + i * 100) % 640
@@ -248,7 +341,7 @@ def e_antenne(d, t, a):
 
 
 def e_schwingkreis(d, t, a):
-    kopf(d, 2, "Ein Schwingkreis\nwählt den Sender", a)
+    kopf(d, NR[0], "Ein Schwingkreis\nwählt den Sender", a)
     for y, per, farbe, al in ((700, 58, GRAU, 0.9), (820, 40, GOLD, 1.0), (940, 27, GRAU, 0.9)):
         linie(d, [(x, y - 38 * math.sin(2 * math.pi * (x / per - t * 1.4))) for x in range(50, 401, 2)], farbe, 6, a * al)
     kasten(d, 430, 690, 650, 950, 22, DGRUEN, a, rand=GOLD)
@@ -268,14 +361,14 @@ def e_schwingkreis(d, t, a):
 
 
 def e_begrenzer(d, t, a):
-    kopf(d, 3, "Verstärken und\nabschneiden", a)
+    kopf(d, NR[0], "Verstärken und\nabschneiden", a)
     abschneiden(d, t, a, "verstärkt, mit Störungen in der Höhe", "oben und unten abgeschnitten")
     text(d, "Die Frequenz bleibt erhalten –\nund damit die Musik", 1460, 44, CREME, a)
     text(d, "Darum rauscht UKW so wenig", 1620, 48, GOLD, a)
 
 
 def e_demodulator(d, t, a):
-    kopf(d, 4, "Der Demodulator misst\ndie Frequenz", a)
+    kopf(d, NR[0], "Der Demodulator misst\ndie Frequenz", a)
     text(d, "Funkwelle", 610, 40, GOLD, a)
     linie(d, [(x, 800 - 110 * fm(x, t)) for x in XS], GOLD, 6, a)
     n = len(XS)
@@ -287,7 +380,7 @@ def e_demodulator(d, t, a):
 
 
 def e_lautsprecher(d, t, a):
-    kopf(d, 5, "Verstärker und\nLautsprecher", a)
+    kopf(d, NR[0], "Verstärker und\nLautsprecher", a)
     cx, cy = 360, 940
     aus = 18 * math.sin(t * 9)
     d.polygon([((cx - 60) * S, (cy - 70) * S), ((cx + 110 + aus) * S, (cy - 210) * S), ((cx + 110 + aus) * S, (cy + 210) * S), ((cx - 60) * S, (cy + 70) * S)], fill=mix(CREME, a * 0.85))
@@ -311,19 +404,38 @@ def e_schluss(d, t, a):
 
 
 REELS = {
-    "senden": [
-        (s_titel, "Wie kommt Musik durch die Luft in ein altes Radio? Teil eins: So sendet ein UKW-Sender."),
+    "1": [
+        (titel("Wie kommt Musik\ndurch die Luft?", "Teil 1 von 4: Die Trägerwelle"),
+         "Wie kommt Musik durch die Luft in ein altes Radio? Teil eins von vier: die Trägerwelle."),
         (s_schwingung, "Im Sender-Chip schwingt eine Spannung. Sehr schnell: fast achtundachtzig Millionen Mal pro Sekunde. Das ist die Trägerwelle."),
+        (s_quarz, "Woher kommt diese Frequenz? Ein Quarz schwingt sehr genau, aber nur mit vierundzwanzig Megahertz. Ein zweiter Oszillator im Chip ist verstellbar. Eine Regelschleife vergleicht beide ständig und regelt nach. So wird die Sendefrequenz so genau wie der Quarz."),
+        (s_kanal, "Welche Frequenz es sein soll, sagt der Mikrocontroller dem Chip als Zahl. Kanal zweihundertachtunddreißig ergibt siebenundachtzig Komma neun Megahertz. Mit zwei Tastern stellst du sie in kleinen Schritten um."),
+        (schluss("Die Trägerwelle\nsteht.", "87,9 MHz, genau wie der Quarz", "Teil 2: Die Musik\nkommt dazu"),
+         "Die Trägerwelle steht. Im nächsten Teil kommt die Musik dazu."),
+    ],
+    "2": [
+        (titel("Wie kommt die Musik\nauf die Welle?", "Teil 2 von 4: Die Modulation"),
+         "Teil zwei von vier: die Modulation. Wie kommt die Musik auf die Welle?"),
         (s_am, "Jetzt muss die Musik auf diese Welle. Man könnte die Welle im Takt der Musik höher und niedriger machen. Das heißt Amplitudenmodulation, wie bei der Mittelwelle. UKW macht es anders."),
         (s_fm, "Bei UKW bleibt die Höhe der Welle gleich. Die Musik verschiebt stattdessen die Frequenz: Mal liegen die Wellen enger, mal weiter auseinander. Das ist Frequenzmodulation, kurz F M."),
         (s_amplitude, "Und die Höhe, also die Amplitude? Sie trägt keine Musik. Sie bestimmt nur, wie stark der Sender ist und wie weit er reicht. Ganz ohne geht es also nicht. Aber Störungen, die an der Höhe zupfen, schneidet das Radio einfach ab."),
-        (s_abstrahlen, "Die fertige Welle läuft in ein Stück Draht. Dort pendeln Ladungen hin und her. Um den Draht entstehen ein elektrisches und ein magnetisches Feld. Beide lösen sich ab und wandern gemeinsam als Funkwelle davon."),
-        (s_schluss, "Fünfzehn Zentimeter Draht. Mehr ist die Sendeantenne nicht. Im zweiten Teil: was das Radio daraus macht."),
+        (s_daempf, "Ist der Sender zu stark, dämpft man ihn mit Widerständen. Sie machen nur die Höhe der Welle kleiner. Die Abstände bleiben gleich, und damit auch die Musik."),
+        (schluss("Frequenz = Musik", "Amplitude = Reichweite", "Teil 3: Ab in die Luft"),
+         "Die Frequenz trägt die Musik. Die Amplitude bestimmt die Reichweite. Im nächsten Teil geht es in die Luft."),
     ],
-    "empfangen": [
-        (e_titel, "Teil zwei. Wie wird aus einer Funkwelle wieder Musik?"),
+    "3": [
+        (titel("Vom Draht durch\ndie Luft zur Antenne", "Teil 3 von 4: Senden und Auffangen"),
+         "Teil drei von vier: vom Draht durch die Luft zur Antenne."),
+        (s_abstrahlen, "Die fertige Welle läuft in ein Stück Draht. Dort pendeln Ladungen hin und her. Um den Draht entstehen ein elektrisches und ein magnetisches Feld. Beide lösen sich ab und wandern gemeinsam als Funkwelle davon."),
         (e_antenne, "Die Funkwelle trifft die Antenne des Radios. Ihr Feld schiebt die Elektronen im Metallstab hin und her. So entstehen wieder eine Wechselspannung und ein Strom. Winzig klein: nur ein paar Millionstel Volt."),
+        (schluss("Spannung → Feld →\nSpannung", "15 cm Draht genügen als Sendeantenne", "Teil 4: Was das Radio\ndaraus macht"),
+         "Aus Spannung wird ein Feld, und aus dem Feld wieder Spannung. Im letzten Teil: was das Radio daraus macht."),
+    ],
+    "4": [
+        (titel("Wie wird aus Spannung\nwieder Musik?", "Teil 4 von 4: Im Radio"),
+         "Teil vier von vier: im Radio. Wie wird aus der Spannung wieder Musik?"),
         (e_schwingkreis, "In der Luft sind viele Sender gleichzeitig. Ein Schwingkreis aus Spule und Kondensator sucht einen davon aus. Er schwingt nur bei seiner eigenen Frequenz mit. Am Drehknopf stellst du sie ein."),
+        (e_fenster, "Aber die Frequenz des Senders pendelt doch? Ja, nur ganz wenig: weniger als ein Tausendstel. Das Radio hört nicht auf einen Punkt, sondern auf ein Fenster. Der Sender pendelt darin hin und her, und genau dieses Pendeln ist die Musik."),
         (e_begrenzer, "Dann wird das Signal verstärkt und oben und unten abgeschnitten. Störungen sitzen in der Höhe der Welle. Die Musik steckt in der Frequenz, und die bleibt erhalten. Darum rauscht UKW so wenig."),
         (e_demodulator, "Der Demodulator misst, wie schnell die Welle gerade schwingt. Schnell heißt: Spannung rauf. Langsam heißt: Spannung runter. Und schon ist der Ton wieder da."),
         (e_lautsprecher, "Der Tonverstärker macht daraus genug Strom für den Lautsprecher. Die Membran bewegt die Luft. Und du hörst Musik."),
@@ -363,6 +475,7 @@ def bild(szenen, grenzen, t):
         if t0 <= t < t1:
             letzte = t1 == grenzen[-1][1]
             a = min(1.0, (t - t0) / 0.4) if letzte else min(1.0, (t - t0) / 0.4, (t1 - t) / 0.4)
+            NR[0] = grenzen.index((t0, t1))
             fn(d, t - t0, max(0.0, a))
     return img.reduce(S)
 
@@ -395,7 +508,7 @@ def render(name):
         ff.stdin.write(bild(szenen, grenzen, i / FPS).tobytes())
     ff.stdin.close()
     ff.wait()
-    mitte = len(szenen) - 2
+    mitte = 2
     bild(szenen, grenzen, (grenzen[mitte][0] + grenzen[mitte][1]) / 2).save(ROOT / "docs" / ("reel_%s.jpg" % name), quality=85)
     print("geschrieben: %s  %.1f s, %d Szenen" % (ziel, t, len(szenen)))
 

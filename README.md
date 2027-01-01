@@ -7,7 +7,7 @@ RetroWelle ist ein flacher Sockel, auf den das Radio gestellt wird. Innen sitzt 
 WLAN, AirPlay oder Bluetooth empfängt und als kleinen UKW-Stereosender wieder abstrahlt. Am Radio wird nichts umgebaut.
 
 **Projektseite mit 3D-Ansicht von Sockel und Platine:** https://the-kra.github.io/RetroWelle/
-**Lernpfad** (zwei Videos mit Ton, Animation, Modulation, Endstufe, Pi-Dämpfungsglied, Antenne bauen, Empfang, Fragen): https://the-kra.github.io/RetroWelle/antenne.html
+**Lernpfad** (vier Videos mit Ton, Sendefrequenz, Animation, Modulation, Endstufe, Pi-Dämpfungsglied, Antenne bauen, Empfang, Fragen): https://the-kra.github.io/RetroWelle/antenne.html
 **Messlabor** (Rechner, Spektrum, Oszilloskop, Messliste): https://the-kra.github.io/RetroWelle/messlabor.html
 
 ```
@@ -125,7 +125,7 @@ Schaltplan, Platine, Logo und Gehäuse entstehen aus Skripten; die KiCad-Dateien
 | `make gehaeuse PY3D=…/python` | `gehaeuse/sockel.py` (braucht trimesh, manifold3d, shapely, matplotlib) |
 | `make logo PY3D=…/python` | `logo/logo.py` → SVG-Logos, Schrift in Pfade gewandelt |
 | `…/python gehaeuse/szene.py` | 3D-Szenen für die Projektseite: Sockel mit Radio, Explosionsansicht, Antenne |
-| `…/python tools/reel.py` | Erklärvideos `docs/reel_senden.mp4` und `docs/reel_empfangen.mp4` (hochkant, mit Sprecherstimme von ElevenLabs; Schlüssel in `~/.elevenlabs_key`, Sprachdateien liegen in `tools/stimme/`; braucht Pillow und ffmpeg) |
+| `…/python tools/reel.py` | vier Erklärvideos `docs/reel_1.mp4` bis `reel_4.mp4` (Trägerwelle, Modulation, durch die Luft, im Radio; hochkant, mit Sprecherstimme von ElevenLabs; Schlüssel in `~/.elevenlabs_key`, Sprachdateien liegen in `tools/stimme/`; braucht Pillow und ffmpeg) |
 
 Voraussetzungen: KiCad 10 (Pfad im Makefile), Java und freerouting 2.1 für den Autorouter.
 
