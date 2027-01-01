@@ -13,6 +13,9 @@
   header div { max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; }
   header h1 { margin:0; font-size:1.5rem; letter-spacing:.12em; text-transform:uppercase; }
   header a { color:var(--dunkel); font-weight:600; }
+  .seiten { display:flex; gap:6px; margin-left:auto; }
+  .seiten a { text-decoration:none; padding:5px 14px; border-radius:999px; border:1.5px solid var(--dunkel); font-size:.95rem; }
+  .seiten a.hier { background:var(--dunkel); color:var(--creme); }
   main { max-width:1080px; margin:0 auto; padding:8px 16px 60px; }
   h2 { font-size:.95rem; letter-spacing:.26em; text-transform:uppercase; color:var(--gold); margin:44px 0 12px; }
   h3 { margin:0 0 6px; font-size:1.05rem; }
@@ -49,14 +52,15 @@
 </style>
 </head>
 <body>
-<header><div><h1>RetroWelle Messlabor</h1><a href="index.html">← zur Projektseite</a></div></header>
+<header><div><h1>RetroWelle Messlabor</h1><nav class="seiten"><a href="index.html">Projekt</a><a href="antenne.html">Lernpfad</a><a class="hier" href="messlabor.html">Messlabor</a></nav></div></header>
 <main>
 
-<div class="regler">
+<p class="klein" style="margin-top:18px">Hier wird gerechnet und gemessen: oben die vier Regler einstellen, alle Werte und Kurven darunter rechnen mit. Die Erklärungen dazu stehen im <a href="antenne.html">Lernpfad</a>.</p>
+<div class="regler" style="margin-top:8px">
   <label>Sendefrequenz <b id="aF"></b><input id="f" type="range" min="87.5" max="108" step="0.1" value="87.9"></label>
   <label>Sendestufe PA_TRGT <b id="aPa"></b><input id="pa" type="range" min="20" max="75" step="1" value="20"></label>
   <label>Antennendraht <b id="aL"></b><input id="l" type="range" min="5" max="90" step="1" value="15"></label>
-  <label>Schalter SW3 (Dämpfungsglied)<br><button id="sw"></button></label>
+  <label>Dämpfung (SW3 + SW4)<br><select id="sw"><option value="0">0 dB – nur Messen</option><option value="10">10 dB</option><option value="20" selected>20 dB</option><option value="30">30 dB</option></select></label>
 </div>
 
 <h2>Auf welcher Frequenz wird gesendet?</h2>
@@ -105,7 +109,7 @@
 <h2>Sendeleistung und Dämpfungsglied</h2>
 <div class="karte" id="kLeistung">
   <p>Der QN8027 liefert laut Datenblatt <code>U = 0,62·PA_TRGT + 71 dBµV</code>. An 50 Ω gilt <code>P[dBm] = U[dBµV] − 107</code>.
-  Dahinter sitzt das Pi-Glied R16/R17/R18 (62 Ω / 240 Ω / 62 Ω). <b>SW3</b> schaltet es ein (Betrieb) oder trennt es beidseitig ab und verbindet direkt (Messen).</p>
+  Dahinter sitzen zwei Pi-Glieder: R16–R18 (62 / 240 / 62 Ω, 20 dB) an <b>SW3</b> und R19–R21 (100 / 75 / 100 Ω, 10 dB) an <b>SW4</b>. Jeder Schalter trennt sein Glied beidseitig ab und verbindet direkt. So sind 0, 10, 20 und 30 dB einstellbar.</p>
   <div class="werte">
     <div><span>Pegel am IC</span><b id="wU"></b></div>
     <div><span>Leistung an 50 Ω</span><b id="wP0"></b></div>
@@ -119,9 +123,9 @@
   Unsicher ist vor allem die 50-Ω-Annahme: Am Ausgang des IC bildet L1 (150 nH) mit einer internen Abstimmkapazität einen Schwingkreis; ein direkt angeschlossener Draht kann dort deutlich mehr Spannung sehen, als diese Rechnung annimmt. Entscheiden kann das nur die Messung.</p>
 </div>
 <div class="karte warn">
-  <h3>SW3 auf „0 dB TEST“: nur zum Messen</h3>
-  <p>In dieser Stellung fehlt die Dämpfung. Dann gehört an J6 (U.FL) ein Messgerät oder ein 50-Ω-Abschluss und <b>kein Antennendraht an J5</b>. Mit Antenne darf nur in Stellung „20 dB“ gesendet werden – der Betrieb über 50 nW ERP ist nicht zulässig und kann den Rundfunkempfang der Nachbarn stören.
-  Welche Seite des Schiebers welche Stellung ist, bitte an der fertigen Platine mit dem Durchgangsprüfer nachmessen (Pads R17 überbrückt = 0 dB); die Richtung habe ich aus dem Datenblatt des Schalters abgeleitet, nicht erprobt.</p>
+  <h3>Weniger als 20 dB: zuerst messen</h3>
+  <p>Ganz ohne Dämpfung (beide Schalter auf „0dB“) gehört an J6 (U.FL) ein Messgerät oder ein 50-Ω-Abschluss und <b>kein Antennendraht an J5</b>. Mit Antenne gilt: Erlaubt sind 50 nW ERP. Startwert ist 20 dB; auf 10 dB erst gehen, wenn eine Messung zeigt, dass die Grenze eingehalten bleibt. Zu viel Leistung ist nicht zulässig und kann den Rundfunkempfang der Nachbarn stören.
+  Welche Schieberseite welche Stellung ist, bitte an der fertigen Platine mit dem Durchgangsprüfer nachmessen (Längswiderstand R17 bzw. R20 überbrückt = 0 dB); die Richtung habe ich aus dem Datenblatt des Schalters abgeleitet, nicht erprobt.</p>
 </div>
 <div class="zwei">
   <div class="karte">
@@ -133,7 +137,7 @@
       <div><span>R längs</span><b id="wRl"></b></div>
       <div><span>nächste E24-Werte</span><b id="wE24"></b></div>
     </div>
-    <p class="klein">Auf der Platine: 62 Ω / 240 Ω / 62 Ω ergibt gerechnet 19,7 dB bei 50,3 Ω Eingangswiderstand.</p>
+    <p class="klein">Auf der Platine: 62 / 240 / 62 Ω ergibt gerechnet 19,7 dB, 100 / 75 / 100 Ω ergibt 10,1 dB. Herleitung auf der <a href="antenne.html">Lernpfad</a>.</p>
   </div>
   <div class="karte">
     <h3>Bauteile bei der Sendefrequenz</h3>
@@ -221,8 +225,8 @@
   <tr><td>Line-Out J4</td><td>Oszilloskop</td><td>2,1 V eff bei Vollaussteuerung</td><td>1-kHz-Testton vom Handy</td></tr>
   <tr><td>FM_L / FM_R (C17, C19)</td><td>Oszilloskop</td><td>0,38 V eff ≈ 1,07 V ss</td><td>Eingang des Senders</td></tr>
   <tr><td>Quarz Y1</td><td>Frequenzzähler am Träger</td><td>24 MHz ±20 ppm</td><td>nicht direkt am Quarz tasten, der Tastkopf verstimmt ihn</td></tr>
-  <tr><td>Träger an J6, SW3 = 0 dB</td><td>Spektrumanalysator / SDR</td><td>gerechnet −24 dBm bei PA_TRGT 20</td><td>50-Ω-Annahme, siehe oben</td></tr>
-  <tr><td>Träger an J6, SW3 = 20 dB</td><td>Spektrumanalysator / SDR</td><td>rund 20 dB weniger</td><td>prüft das Dämpfungsglied</td></tr>
+  <tr><td>Träger an J6, SW3 und SW4 = 0 dB</td><td>Spektrumanalysator / SDR</td><td>gerechnet −24 dBm bei PA_TRGT 20</td><td>50-Ω-Annahme, siehe oben</td></tr>
+  <tr><td>Träger an J6, Stufen einzeln</td><td>Spektrumanalysator / SDR</td><td>rund 10, 20 und 30 dB weniger</td><td>prüft beide Dämpfungsglieder</td></tr>
   <tr><td>Oberwellen 2f, 3f</td><td>Spektrumanalysator</td><td>unbekannt – messen</td><td>Abstand zum Träger in dBc notieren</td></tr>
   <tr><td>Frequenzhub</td><td>SDR oder Messempfänger</td><td>höchstens 75 kHz</td><td>zu viel: Register 04h/Eingangspegel senken</td></tr>
   <tr><td>Pilotton</td><td>SDR (MPX-Ansicht)</td><td>19 kHz, 9 % = 6,75 kHz Hub</td><td>Stereo-Lampe am Radio leuchtet</td></tr>
@@ -255,8 +259,8 @@
   </div>
   <div class="karte">
     <model-viewer src="platine.glb" camera-controls auto-rotate camera-orbit="20deg 50deg auto" shadow-intensity="0.8" exposure="1.0" alt="Platine"></model-viewer>
-    <h3>Platine v1.1</h3>
-    <p class="klein">Rechts der Sendeteil: QN8027, Schiebeschalter SW3, daneben das Dämpfungsglied, darüber Messbuchse J6 und Lötpunkt J5 für den Draht.</p>
+    <h3>Platine v1.2</h3>
+    <p class="klein">Rechts der Sendeteil: QN8027, darüber die Schiebeschalter SW3 (20 dB) und SW4 (10 dB) mit ihren Widerständen, ganz oben Messbuchse J6 und Lötpunkt J5 für den Draht.</p>
   </div>
 </div>
 
@@ -265,7 +269,7 @@
 const $ = id => document.getElementById(id);
 const C0 = 299792458, FARBE = { gold:'#C8A452', creme:'#EFE2C4', rot:'#E0705A', gruen:'#A9BC92', grau:'rgba(239,226,196,.35)', gitter:'rgba(239,226,196,.13)' };
 const de = (x, n = 1) => x.toLocaleString('de-AT', { minimumFractionDigits:n, maximumFractionDigits:n });
-let frei = false;      // SW3: true = 0 dB (Messen)
+
 
 function leinwand(id) {
   const c = $(id), r = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute('height');
@@ -299,7 +303,6 @@ function rechne() {
   const lam = C0 / f, ch = Math.round((f / 1e6 - 76) / 0.05);
   $('aF').textContent = $('wF').textContent = de(f / 1e6) + ' MHz';
   $('aPa').textContent = pa; $('aL').textContent = de(l * 100, 0) + ' cm';
-  $('sw').textContent = frei ? '0 dB TEST – Dämpfung umgangen' : '20 dB – Betrieb'; $('sw').className = frei ? 'an' : '';
   $('wCh').textContent = ch;
   $('wReg').textContent = '0x' + (0x20 | (ch >> 8)).toString(16).toUpperCase() + ' / 0x' + (ch & 255).toString(16).toUpperCase().padStart(2, '0');
   $('wPpm').textContent = '± ' + de(f * 20e-6 / 1e3, 2) + ' kHz';
@@ -311,10 +314,10 @@ function rechne() {
   $('wLl').textContent = de(l / lam, 3); $('wRs').textContent = de(rs, 2) + ' Ω'; $('wX').textContent = de(x, 0) + ' Ω';
   $('wC').textContent = x < 0 ? de(1e12 / (2 * Math.PI * f * -x), 2) + ' pF' : 'induktiv'; $('wM').textContent = de(10 * Math.log10(m), 1) + ' dB';
   // Leistung
-  const u = 0.62 * pa + 71, p0 = 1e-3 * 10 ** ((u - 107) / 10), att = frei ? 0 : piGlied(62, 240)[0], p1 = p0 / 10 ** (att / 10);
+  const u = 0.62 * pa + 71, p0 = 1e-3 * 10 ** ((u - 107) / 10), stufe = +$('sw').value, att = (stufe >= 20 ? piGlied(62, 240)[0] : 0) + (stufe % 20 ? piGlied(100, 75)[0] : 0), p1 = p0 / 10 ** (att / 10);
   const erp = p1 * m * 1.5 / 1.64, grenze = 50e-9;
   $('wU').textContent = de(u, 1) + ' dBµV'; $('wP0').textContent = leistung(p0) + ' (' + de(dBm(p0), 1) + ' dBm)';
-  $('wAtt').textContent = frei ? '0 dB (umgangen)' : de(att, 1) + ' dB'; $('wP1').textContent = leistung(p1) + ' (' + de(dBm(p1), 1) + ' dBm)';
+  $('wAtt').textContent = stufe ? de(att, 1) + ' dB' : '0 dB (umgangen)'; $('wP1').textContent = leistung(p1) + ' (' + de(dBm(p1), 1) + ' dBm)';
   $('wErp').textContent = leistung(erp); $('wMax').textContent = leistung(p1);
   $('dErp').className = erp <= grenze ? 'ok' : 'zuviel'; $('dMax').className = p1 <= grenze ? 'ok' : 'zuviel';
   pegel([['IC-Ausgang', dBm(p0)], ['an Antenne / J6', dBm(p1)], ['ERP geschätzt', dBm(erp)]]);
@@ -458,7 +461,7 @@ function oszi(z) {
 }
 
 MESSPUNKTE.forEach((p, i) => $('mp').add(new Option(p.name, i)));
-$('sw').onclick = () => { frei = !frei; rechne(); };
+$('sw').onchange = rechne;
 for (const id of ['f', 'pa', 'l', 'db', 'fm', 'hub']) $(id).oninput = rechne;
 $('mp').onchange = () => oszi();
 function alles() { rechne(); mpx(); preemphasis(); }

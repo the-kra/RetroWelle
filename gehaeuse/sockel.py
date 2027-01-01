@@ -5,7 +5,7 @@ RetroWelle-Sockel: flaches Gehaeuse, auf das das alte Radio gestellt wird
 Die Platine liegt im Sockel, die Sendeantenne (Draht) laeuft direkt unter der Deckflaeche -
 also wenige Zentimeter unter dem Radio. So reicht die erlaubte Kleinstleistung sicher aus.
 
-  Oberteil  240 x 110 x 26 mm, Salbeigruen, oben gefast; wird mit der Deckflaeche auf dem Druckbett gedruckt
+  Oberteil  260 x 110 x 26 mm, Salbeigruen, oben gefast; wird mit der Deckflaeche auf dem Druckbett gedruckt
             Front mit buendigen Einlagen (0,8 mm): Ring + Schriftzug in Gold, Wellenzeichen, Ziergitter + Lampe in Creme
             hinten Fenster fuer USB-C, innen Halter fuer die ON-AIR-LED (3 mm) und Rinne fuer den Antennendraht
   Boden     Platte mit 4 Saeulen fuer die Platine (M3 selbstschneidend) und 4 Senkschrauben M3x10 ins Oberteil
@@ -16,7 +16,7 @@ Ausgabe in gehaeuse/output:
   sockel.glb             zusammengebaut und eingefaerbt (3D-Betrachter)
   vorschau.png
 
-Aufruf:  python gehaeuse/sockel.py [--breite 240] [--tiefe 110] [--hoehe 26]
+Aufruf:  python gehaeuse/sockel.py [--breite 260] [--tiefe 110] [--hoehe 26]
 Braucht: trimesh, manifold3d, shapely, matplotlib, numpy (pip install -r gehaeuse/requirements.txt)
 """
 import argparse
@@ -238,7 +238,7 @@ def vorschau(teile, pfad, azim=-62, elev=24, titel=""):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--breite", type=float, default=240.0)
+    ap.add_argument("--breite", type=float, default=260.0)      # Radio 240 mm breit + 10 mm Rand je Seite
     ap.add_argument("--tiefe", type=float, default=110.0)
     ap.add_argument("--hoehe", type=float, default=26.0)
     a = ap.parse_args()

@@ -7,6 +7,7 @@ RetroWelle ist ein flacher Sockel, auf den das Radio gestellt wird. Innen sitzt 
 WLAN, AirPlay oder Bluetooth empfängt und als kleinen UKW-Stereosender wieder abstrahlt. Am Radio wird nichts umgebaut.
 
 **Projektseite mit 3D-Ansicht von Sockel und Platine:** https://the-kra.github.io/RetroWelle/
+**Lernpfad** (Video, Animation, Modulation, Endstufe, Pi-Dämpfungsglied, Antenne bauen, Fragen): https://the-kra.github.io/RetroWelle/antenne.html
 **Messlabor** (Rechner, Spektrum, Oszilloskop, Messliste): https://the-kra.github.io/RetroWelle/messlabor.html
 
 ```
@@ -30,7 +31,7 @@ ist noch nichts. Vor der ersten Bestellung lohnt ein Blick auf die Liste
 | Funkmodul | ESP32-WROOM-32E (Variante N8R2 mit 2 MB PSRAM) | WLAN, Bluetooth, gibt die Musik digital per I2S aus |
 | Wandler | PCM5102A | Stereo-DAC, 2,1 V eff. am Ausgang, danach RC-Filter und Abschwächer auf ca. 1 V ss |
 | Sender | QN8027 (MSOP-10), Quarz 24 MHz | UKW-Stereosender 76–108 MHz in 50-kHz-Schritten, I2C-Adresse 0x2C, kann auch RDS |
-| HF-Ausgang | 150 nH, 1 nF, Dämpfungsglied 62 Ω / 240 Ω / 62 Ω (20 dB), Schiebeschalter `SW3` | begrenzt die Leistung; `SW3` trennt das Dämpfungsglied zum Messen beidseitig ab; Lötpunkt `J5` für den Antennendraht, U.FL-Buchse `J6` zum Messen |
+| HF-Ausgang | 150 nH, 1 nF, zwei Pi-Dämpfungsglieder: 62 / 240 / 62 Ω (20 dB, `SW3`) und 100 / 75 / 100 Ω (10 dB, `SW4`) | Dämpfung in Stufen 0 / 10 / 20 / 30 dB; jeder Schalter trennt sein Glied beidseitig ab; Lötpunkt `J5` für den Antennendraht, U.FL-Buchse `J6` zum Messen |
 | Versorgung | USB-C, Sicherung 500 mA, AMS1117-3.3 | 3,3 V digital, über Ferritperle getrennt 3,3 V für Audio und HF |
 | Programmierung | CH340C mit Auto-Reset | Flashen über dieselbe USB-C-Buchse, Taster RESET und BOOT |
 
@@ -52,7 +53,7 @@ Schaltplan als PDF: [doku/schaltplan.pdf](doku/schaltplan.pdf)
 UKW-Kleinstsender dürfen in der EU im Band 87,5–108 MHz mit höchstens **50 nW ERP** betrieben werden. Der QN8027
 liefert am Pin 83 bis 120 dBµV, also deutlich mehr. Deshalb:
 
-- Dämpfungsglied R16/R17/R18 (20 dB) bestückt lassen und `SW3` im Betrieb auf „20 dB“,
+- im Betrieb mit Antenne mit 20 dB Dämpfung beginnen (`SW3` auf „20dB“); weniger erst, wenn eine Messung die 50 nW ERP bestätigt,
 - im Programm die kleinste Leistungsstufe verwenden (`PA_TRGT = 20`),
 - als Antenne nur den kurzen Draht im Sockel (10–20 cm), keine Außenantenne.
 
@@ -61,11 +62,11 @@ reicht, ist nicht erprobt: die Abschätzung im [Messlabor](https://the-kra.githu
 mit 15 cm Draht nur wenige Pikowatt abgestrahlte Leistung, rechnet aber mit 50 Ω, was am Ausgang des QN8027 nicht
 sicher stimmt. Gemessen ist die abgestrahlte Leistung noch nicht. Das Gerät ist ein Eigenbau ohne CE-Prüfung.
 
-**Messen ohne Dämpfung:** `SW3` auf „0 dB TEST“ verbindet den Senderausgang direkt mit `J6`/`J5`. Diese Stellung ist
-nur für Messungen an der U.FL-Buchse `J6` gedacht (Spektrumanalysator, SDR mit Vordämpfung oder 50-Ω-Abschluss),
-ohne Antennendraht an `J5`. Mit Antenne nur in Stellung „20 dB“ senden. Welche Schieberseite welche Stellung ist,
-an der fertigen Platine mit dem Durchgangsprüfer über R17 nachmessen; die Beschriftung folgt dem Datenblatt des
-Schalters (C&K JS202011) und ist nicht erprobt.
+**Dämpfung einstellen:** `SW3` schaltet 20 dB, `SW4` 10 dB; zusammen 0, 10, 20 oder 30 dB. Ganz ohne Dämpfung
+(beide auf „0dB“) ist nur für Messungen an der U.FL-Buchse `J6` gedacht (Spektrumanalysator, SDR mit Vordämpfung
+oder 50-Ω-Abschluss), ohne Antennendraht an `J5`. Welche Schieberseite welche Stellung ist, an der fertigen Platine
+mit dem Durchgangsprüfer über R17 bzw. R20 nachmessen; die Beschriftung folgt dem Datenblatt des Schalters
+(C&K JS202011) und ist nicht erprobt.
 
 **Sendefrequenz:** Das Testprogramm startet auf 87,9 MHz; Taster A/B an `J3` verstellen in 0,1-MHz-Schritten von
 87,5 bis 108,0 MHz, der Wert wird gespeichert.
@@ -87,7 +88,7 @@ Aufbau ausprobiert werden:
 ## Platine
 
 - 86 × 54 mm, zwei Lagen, 1,6 mm; Bauteile nur oben, kleinste Bauform 0603
-- hinten USB-C, vorne die ON-AIR-LED, links der ESP32 mit freier Antennenzone, rechts Sender, Schalter `SW3` und Antennenanschluss
+- hinten USB-C, vorne die ON-AIR-LED, links der ESP32 mit freier Antennenzone, rechts Sender, Schalter `SW3`/`SW4` und Antennenanschluss
 - Versorgung nur über USB-C (Netzteil oder Powerbank); ein Akku ist nicht vorgesehen
 - Lötstellen für Handlötung größer als in der Bibliothek: Stiftleisten und LED 1,1 mm Bohrung / 1,9 mm Lötauge, Antennenlötpunkt `J5` 1,3 / 2,8 mm
 - Leiterbahnen 0,25 mm, Abstand 0,15 mm, Durchkontaktierungen 0,6/0,3 mm; die Wärmevias unter dem ESP32 haben 0,2 mm Bohrung
@@ -97,7 +98,7 @@ Aufbau ausprobiert werden:
 
 ## Sockel
 
-240 × 110 × 26 mm, in den Farben der 50er-Jahre-Kofferradios: Salbeigrün, cremefarbenes Ziergitter, goldener Schriftzug, schlichtes Wellenzeichen.
+260 × 110 × 26 mm (für ein Radio mit 24 cm Breite, 8 cm Tiefe, 18 cm Höhe), in den Farben der 50er-Jahre-Kofferradios: Salbeigrün, cremefarbenes Ziergitter, goldener Schriftzug, schlichtes Wellenzeichen.
 
 ![Sockel mit Radio](gehaeuse/output/mit_radio.png)
 
@@ -108,7 +109,7 @@ Aufbau ausprobiert werden:
 - ON-AIR-LED: 3-mm-LED an zwei Litzen von `D1` in den Halter hinter der Lampe stecken; die cremefarbene Einlage davor leuchtet dann rot
 - Antenne: 10–20 cm Litze von `J5` in die Rinne unter der Deckfläche legen
 
-Andere Radiogröße: `python gehaeuse/sockel.py --breite 260 --tiefe 130`
+Andere Radiogröße: `python gehaeuse/sockel.py --breite 300 --tiefe 130`
 
 ![Sockel offen](gehaeuse/output/vorschau_offen.png)
 
@@ -123,7 +124,8 @@ Schaltplan, Platine, Logo und Gehäuse entstehen aus Skripten; die KiCad-Dateien
 | `make fertigung` | Gerber, Bohrdaten, Positionen, Stückliste, PDF und Bilder |
 | `make gehaeuse PY3D=…/python` | `gehaeuse/sockel.py` (braucht trimesh, manifold3d, shapely, matplotlib) |
 | `make logo PY3D=…/python` | `logo/logo.py` → SVG-Logos, Schrift in Pfade gewandelt |
-| `…/python gehaeuse/szene.py` | 3D-Szenen für die Projektseite: Sockel mit Radio, Explosionsansicht |
+| `…/python gehaeuse/szene.py` | 3D-Szenen für die Projektseite: Sockel mit Radio, Explosionsansicht, Antenne |
+| `…/python tools/reel.py` | Erklärvideo `docs/antenne_reel.mp4` (40 s, hochkant; braucht Pillow und ffmpeg) |
 
 Voraussetzungen: KiCad 10 (Pfad im Makefile), Java und freerouting 2.1 für den Autorouter.
 
@@ -134,5 +136,5 @@ Voraussetzungen: KiCad 10 (Pfad im Makefile), Java und freerouting 2.1 für den 
 - Versorgungsleitungen sind wie alle anderen 0,25 mm breit. Für die Stromspitzen des ESP32 (bis etwa 0,5 A) reicht das knapp; wer nacharbeitet, verbreitert +3V3 und VBUS.
 - ERC meldet einen Hinweis: Pin V3 des CH340C hängt zusammen mit dem Reglerausgang an +3V3. Das ist laut CH340-Datenblatt bei 3,3-V-Betrieb so vorgesehen.
 - Der QN8027 ist nicht in der KiCad-Bibliothek; das Symbol steckt im Schaltplan, als Footprint dient MSOP-10 3×3 mm, 0,5 mm Raster. Pinbelegung nach Datenblatt Rev. 1.3: 1 XTAL2, 2 XTAL1, 3 VCC, 4 GND, 5 RFO, 6 SCL, 7 SDA, 8 VIO, 9 ARI, 10 ALI.
-- Der Autorouter (freerouting 2.1) arbeitet nicht bei jedem Lauf gleich und bricht manchmal mit einem internen Fehler ab; nach `make platine` immer den DRC-Bericht in `build/drc.rpt` ansehen und bei offenen Verbindungen neu starten.
+- Der Autorouter (freerouting 2.1) arbeitet nicht bei jedem Lauf gleich, bricht manchmal mit einem internen Fehler ab oder lässt lose Bahnstücke stehen; nach `make platine` immer `kicad-cli pcb drc --severity-all` laufen lassen und bei offenen Verbindungen oder `track_dangling` neu routen.
 - Eine Lizenz ist noch nicht festgelegt.

@@ -26,15 +26,19 @@
   .lampe { display:inline-block; width:.7em; height:.7em; border-radius:50%; background:var(--rot); box-shadow:0 0 12px var(--rot); margin-right:.5em; }
   footer { text-align:center; padding:26px 16px 40px; color:rgba(239,226,196,.6); font-size:.9rem; }
   a { color:var(--gold); }
+  .seiten { display:flex; justify-content:center; gap:8px; padding:12px 16px 0; }
+  .seiten a { text-decoration:none; color:var(--creme); padding:6px 16px; border-radius:999px; border:1px solid rgba(239,226,196,.3); }
+  .seiten a.hier { background:var(--gold); color:var(--dunkel); border-color:var(--gold); font-weight:700; }
   .marke { background:var(--rot); color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; white-space:nowrap; }
   .knopf { display:inline-block; background:var(--gold); color:var(--dunkel); font-weight:700; text-decoration:none; padding:9px 18px; border-radius:999px; }
 </style>
 </head>
 <body>
 <header>
-  <img src="retrowelle_logo.svg" alt="RetroWelle by kranzlab">
+  <img src="retrowelle_logo.svg?v=3" alt="RetroWelle by kranzlab">
   <p>Musik vom Handy streamen, das alte Röhren- oder Kofferradio spielt sie – über seinen eigenen UKW-Empfang.</p>
 </header>
+<nav class="seiten"><a class="hier" href="index.html">Projekt</a><a href="antenne.html">Lernpfad</a><a href="messlabor.html">Messlabor</a></nav>
 <main>
   <h2><span class="lampe"></span>So funktioniert es</h2>
   <div class="kette">
@@ -64,19 +68,24 @@
     <div class="karte">
       <model-viewer src="explosion.glb" camera-controls auto-rotate camera-orbit="150deg 65deg auto" shadow-intensity="0.8" exposure="1.1" alt="Explosionsansicht"></model-viewer>
       <h3>Der Sockel, auseinandergezogen</h3>
-      <p>240 × 110 × 26 mm. Boden mit vier Säulen, Platine, Oberteil; rot der Antennendraht unter der Deckfläche. Front mit Wellenzeichen, Ziergitter und ON-AIR-Lampe.</p>
+      <p>260 × 110 × 26 mm, passend für das 24 cm breite Radio. Boden mit vier Säulen, Platine, Oberteil; rot der Antennendraht unter der Deckfläche. Front mit Wellenzeichen, Ziergitter und ON-AIR-Lampe.</p>
     </div>
     <div class="karte">
       <model-viewer src="platine.glb" camera-controls auto-rotate camera-orbit="20deg 55deg auto" shadow-intensity="0.8" exposure="1.0" alt="Platine"></model-viewer>
       <h3>Die Platine</h3>
-      <p>86 × 54 mm, zwei Lagen. ESP32, PCM5102A, QN8027, Versorgung und Programmierung über USB-C. Schiebeschalter SW3 überbrückt zum Messen das Dämpfungsglied.</p>
+      <p>86 × 54 mm, zwei Lagen. ESP32, PCM5102A, QN8027, Versorgung und Programmierung über USB-C. Zwei Schiebeschalter stellen die Dämpfung auf 0, 10, 20 oder 30 dB.</p>
     </div>
   </div>
 
-  <h2>Messlabor</h2>
-  <div class="karte"><h3 style="padding-top:16px">Rechnen, simulieren, messen</h3>
-    <p>Sendefrequenz (Standard 87,9 MHz), Wellenlänge und Antenne, Sendeleistung mit und ohne Dämpfungsglied, Feldstärke, Spektrum, Oszilloskop und eine Liste typischer Messungen.</p>
-    <p><a class="knopf" href="messlabor.html">Messlabor öffnen →</a></p></div>
+  <h2>Lernen und Messen</h2>
+  <div class="zwei">
+    <div class="karte"><h3 style="padding-top:16px">Lernpfad: So funktioniert ein UKW-Sender</h3>
+      <p>Sechs Stationen vom Aha-Bild bis zur Rechnung: Erklärvideo und Animation, Modulation, Endstufe, Pi-Dämpfungsglied, Antenne bauen – und Fragen zum Anklicken.</p>
+      <p><a class="knopf" href="antenne.html">Lernpfad starten →</a></p></div>
+    <div class="karte"><h3 style="padding-top:16px">Messlabor: rechnen und messen</h3>
+      <p>Wellenlänge, Antenne, Sendeleistung mit 0 bis 30 dB Dämpfung, Feldstärke, Spektrum, Oszilloskop und die Liste typischer Messungen.</p>
+      <p><a class="knopf" href="messlabor.html">Messlabor öffnen →</a></p></div>
+  </div>
 
   <h2>Schaltplan</h2>
   <div class="karte"><a href="schaltplan.pdf"><img src="schaltplan.png" alt="Schaltplan"></a><p>Zum Vergrößern anklicken (PDF).</p></div>

@@ -26,36 +26,38 @@ import sockel as so           # noqa: E402
 import zeichen as zc          # noqa: E402
 
 DOCS = HERE.parent / "docs"
-B, T, H = 240.0, 110.0, 26.0
+B, T, H = 260.0, 110.0, 26.0
+RADIO = (240.0, 180.0, 80.0)      # Breite, Hoehe, Tiefe des Kofferradios (Masse von Theo)
 DUNKELGRUEN, CHROM, MESSING, SCHWARZ, ROT, PCB = "#5E6B52", "#C9CCD0", "#A8905A", "#2B2B2B", "#B5412E", "#1F6B3A"
 
 
 def radio(z0):
     """Vereinfachtes Kofferradio, steht auf z0. Liefert [(name, koerper, farbe)]."""
-    rb, rh, rt = 226.0, 158.0, 78.0                     # Breite, Hoehe, Tiefe
+    rb, rt = RADIO[0], RADIO[2]
+    rh = RADIO[1] - 3.0                                 # 3 mm davon sind die Fuesse
     zm = z0 + 3 + rh / 2
     yv = -rt / 2
     teile = []
-    teile.append(("radio_gehaeuse", so.nach_vorne(zc.rundrechteck(rb, rh, 30, 0, zm), yv, -yv), zc.GRUEN))
-    naht = zc.rundrechteck(rb + 2.4, rh + 2.4, 31, 0, zm).difference(zc.rundrechteck(rb - 1, rh - 1, 29.5, 0, zm))
+    teile.append(("radio_gehaeuse", so.nach_vorne(zc.rundrechteck(rb, rh, 32, 0, zm), yv, -yv), zc.GRUEN))
+    naht = zc.rundrechteck(rb + 2.4, rh + 2.4, 33, 0, zm).difference(zc.rundrechteck(rb - 1, rh - 1, 31.5, 0, zm))
     teile.append(("radio_zierleiste", so.nach_vorne(naht, 6, 10), zc.GOLD))
     fuesse = [so.zyl(sx * 80, sy * 24, 10, z0, z0 + 3.5) for sx in (-1, 1) for sy in (-1, 1)]
     teile.append(("radio_fuesse", trimesh.util.concatenate(fuesse), DUNKELGRUEN))
     # Frontblende mit Lautsprechergitter
-    gx, gz = -6.0, zm - 14.0
-    rahmen = zc.rundrechteck(186, 104, 20, gx, gz)
-    feld = zc.rundrechteck(168, 76, 14, gx, gz + 8)
+    gx, gz = -6.0, zm - 16.0
+    rahmen = zc.rundrechteck(198, 116, 22, gx, gz)
+    feld = zc.rundrechteck(180, 86, 15, gx, gz + 9)
     teile.append(("radio_blende", so.nach_vorne(rahmen.difference(feld), yv - 2.0, yv + 0.5), MESSING))
     teile.append(("radio_gitter", so.nach_vorne(feld, yv - 1.0, yv + 0.5), "#E3D3AE"))
-    stege = unary_union([box(gx - 80, gz + 8 + dz - 1.7, gx + 80, gz + 8 + dz + 1.7) for dz in np.arange(-31.5, 32, 7.0)])
+    stege = unary_union([box(gx - 86, gz + 9 + dz - 1.7, gx + 86, gz + 9 + dz + 1.7) for dz in np.arange(-35.0, 36, 7.0)])
     luecken = unary_union([box(gx + dx - 0.6, gz - 40, gx + dx + 0.6, gz + 60) for dx in np.arange(-66, 67, 22.0)])
     teile.append(("radio_stege", so.nach_vorne(stege.intersection(feld.buffer(-2)).difference(luecken), yv - 2.2, yv - 0.9), zc.CREME))
     name, _ = zc.text("INGELEN", 7.0, 1.1)
-    teile.append(("radio_name", so.nach_vorne(affinity.translate(name, gx, gz - 47.5), yv - 2.5, yv - 1.9), SCHWARZ))
+    teile.append(("radio_name", so.nach_vorne(affinity.translate(name, gx, gz - 52.5), yv - 2.5, yv - 1.9), SCHWARZ))
     ukw, _ = zc.text("UKW", 8.0, 0.25)
-    teile.append(("radio_ukw", so.nach_vorne(affinity.translate(ukw, -62, zm + 55), yv - 0.8, yv + 0.5), zc.GOLD))
+    teile.append(("radio_ukw", so.nach_vorne(affinity.translate(ukw, -66, zm + 63), yv - 0.8, yv + 0.5), zc.GOLD))
     # Skala rechts oben
-    sx, sz = 58.0, zm + 34.0
+    sx, sz = 62.0, zm + 38.0
     teile.append(("radio_skalenring", so.nach_vorne(Point(sx, sz).buffer(33, 24), yv - 5.0, yv + 0.5), "#F4EBD3"))
     teile.append(("radio_skala", so.nach_vorne(Point(sx, sz).buffer(25, 24), yv - 6.0, yv - 4.9), zc.GOLD))
     striche = unary_union([affinity.rotate(box(sx - 0.5, sz + 17, sx + 0.5, sz + 23.5), w, origin=(sx, sz)) for w in range(-140, 141, 20)])
@@ -64,12 +66,27 @@ def radio(z0):
     teile.append(("radio_zeiger", so.nach_vorne(zeiger, yv - 7.0, yv - 5.9), SCHWARZ))
     teile.append(("radio_knopf", so.nach_vorne(Point(sx, sz).buffer(10, 24), yv - 15.0, yv - 5.9), CHROM))
     # Tragegriff und Teleskopantenne
-    bogen = zc.rundrechteck(176, 64, 30, 0, z0 + 3 + rh - 12).difference(zc.rundrechteck(166, 54, 25, 0, z0 + 3 + rh - 12))
+    bogen = zc.rundrechteck(188, 64, 30, 0, z0 + 3 + rh - 12).difference(zc.rundrechteck(178, 54, 25, 0, z0 + 3 + rh - 12))
     bogen = bogen.intersection(box(-120, z0 + 3 + rh - 0.5, 120, z0 + rh + 60))
     teile.append(("radio_griff", so.nach_vorne(bogen, -7, 7), DUNKELGRUEN))
     ant = [so.zyl(rb / 2 + 5, 22, d, a, b) for d, a, b in ((5, z0 + 40, z0 + 150), (3.6, z0 + 150, z0 + 215), (2.4, z0 + 215, z0 + 265))]
     teile.append(("radio_antenne", trimesh.util.concatenate(ant), CHROM))
     return teile
+
+
+J5 = (66.5, 23.5)            # Loetpunkt des Antennendrahts auf der Platine (tools/gen_pcb.py)
+
+
+def draht_weg(hub_ober=0.0, hub_platine=0.0, d=1.6):
+    """Sendeantenne: vom Loetpunkt J5 hoch unter die Decke, nach vorne zur Rinne und in der Rinne entlang (zusammen ca. 15 cm)."""
+    px, py = so.pcb_pos(T)
+    x, y = px + J5[0], py - J5[1]
+    z0 = so.BODEN + so.SAEULE + so.PCB_D + hub_platine
+    zi = H - so.DECKE - 1.4 + hub_ober
+    yr = -T / 2 + 25.3
+    return trimesh.util.concatenate([so.zyl(x, y, d, z0, zi + d / 2),
+                                     so.quader(x - d / 2, x + d / 2, yr - d / 2, y + d / 2, zi - d / 2, zi + d / 2),
+                                     so.quader(x - 82, x + d / 2, yr - d / 2, yr + d / 2, zi - d / 2, zi + d / 2)])
 
 
 def sockel_teile(hub_ober=0.0, hub_platine=0.0, draht=False):
@@ -81,10 +98,8 @@ def sockel_teile(hub_ober=0.0, hub_platine=0.0, draht=False):
     plat.apply_translation((0, 0, hub_platine))
     teile = [("oberteil", ober, zc.GRUEN), ("einlage_creme", creme, zc.CREME), ("einlage_gold", gold, zc.GOLD),
              ("boden", bod, DUNKELGRUEN), ("platine", plat, PCB)]
-    if draht:                                           # Sendeantenne: Draht in der Rinne unter der Decke
-        zi = H - so.DECKE - 1.2 + hub_ober
-        d = so.quader(-B / 2 + 24, B / 2 - 24, -T / 2 + 24.7, -T / 2 + 25.9, zi, zi + 1.2)
-        teile.append(("antennendraht", d, ROT))
+    if draht:
+        teile.append(("antennendraht", draht_weg(hub_ober, hub_platine), ROT))
     return teile
 
 
@@ -104,6 +119,9 @@ def main():
     komplett = sockel_teile() + radio(H)
     glb(komplett, DOCS / "sockel_radio.glb")
     glb(sockel_teile(hub_ober=60.0, hub_platine=22.0, draht=True), DOCS / "explosion.glb")
+    # Antenne erklaert: Sockel ohne Oberteil, Draht sichtbar, Radio an seinem Platz darueber
+    ohne = [t for t in sockel_teile(draht=True) if t[0] in ("boden", "platine", "antennendraht")]
+    glb(ohne + radio(H), DOCS / "antenne.glb")
     bild = so.OUT / "mit_radio.png"
     so.vorschau([(m, f) for _, m, f in komplett], bild, azim=-66, elev=14, titel="")
     shutil.copy(bild, DOCS / "mit_radio.png")

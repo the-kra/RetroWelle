@@ -38,17 +38,19 @@ PLACE = {
     "C22": (74.5, 44, 0), "C23": (77.5, 44, 90), "C24": (66.5, 47.2, 0),
     "L1": (72.6, 41.2, 0), "C25": (75.8, 41.2, 0),
     # Umgehungsschalter (um 180 Grad gedreht: Daempfungsglied rechts daneben), Antenne darueber
-    "SW3": (76, 29.5, 180), "R16": (82.3, 33.0, 90), "R17": (82.3, 29.5, 90), "R18": (82.3, 26.0, 90),
+    # Signal laeuft von unten nach oben: C25 -> SW3 (20 dB) -> SW4 (10 dB) -> Antenne; Widerstaende rechts daneben
+    "SW3": (76, 36.5, 180), "R16": (82.3, 39.5, 270), "R17": (82.3, 36.5, 90), "R18": (82.3, 33.5, 90),
+    "SW4": (76, 30.5, 180), "R19": (82.3, 30.5, 270), "R20": (82.3, 27.5, 90), "R21": (82.3, 24.5, 90),
     "J5": (66.5, 23.5, 0), "J6": (72, 23.8, 0),
 }
 # bedrahtete Loetstellen: ref -> (Bohrung, Loetauge) in mm
 GROSS = {"J2": (1.1, 1.9), "J3": (1.1, 1.9), "J4": (1.1, 1.9), "D1": (1.1, 1.9), "J5": (1.3, 2.8)}
 SHOW_REF = ("U", "J", "SW", "D", "Y")
 SILK = [  # (Text, x, y, Groesse, Drehung)
-    ("RetroWelle", 56.5, 28.5, 2.2, 0), ("by kranzlab  -  v1.1", 56.5, 32, 1.1, 0),
-    ("WLAN / AirPlay / Bluetooth -> UKW", 56.5, 34.2, 0.9, 0),
+    ("RetroWelle", 55, 28.5, 2.2, 0), ("by kranzlab  -  v1.2", 55, 32, 1.1, 0),
+    ("WLAN / AirPlay / Bluetooth -> UKW", 55, 34.2, 0.9, 0),
     ("RESET", 33, 5, 0.8, 0), ("BOOT", 33, 11, 0.8, 0), ("USB-C 5V", 44, 10.3, 0.8, 0),
-    ("0dB TEST", 73.3, 33.2, 0.8, 0), ("20dB", 79.0, 33.2, 0.8, 0),
+    ("0dB", 73.5, 39.6, 0.8, 0), ("20dB", 78.7, 39.6, 0.8, 0), ("0dB", 73.5, 27.4, 0.8, 0), ("10dB", 78.7, 27.4, 0.8, 0),
     ("ON AIR", 25.3, 43.6, 0.8, 0), ("ANT", 66.5, 21.3, 0.8, 0),
     ("OLED", 81.5, 9.3, 0.8, 0), ("G 3V3 SCL SDA", 84.1, 15.8, 0.8, 90),
     ("TASTER", 76.6, 9.3, 0.8, 0), ("G 3V3 A B", 74.4, 15.8, 0.8, 90),
@@ -125,7 +127,7 @@ def place(netfile, out_pcb, out_dsn):
         r = fp.Reference()
         r.SetTextSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8)))
         r.SetTextThickness(MM(0.12))
-        if not ref.startswith(SHOW_REF) or ref in ("J2", "J3", "J4", "J5", "J6", "J1", "D1", "SW1", "SW2", "SW3", "Y1", "U3"):
+        if not ref.startswith(SHOW_REF) or ref in ("J2", "J3", "J4", "J5", "J6", "J1", "D1", "SW1", "SW2", "SW3", "SW4", "Y1", "U3"):
             r.SetVisible(False)
     assert not todo, todo
 
@@ -161,19 +163,8 @@ def finish(in_pcb, ses, out_pcb):
     MM = pcbnew.FromMM
     board = pcbnew.LoadBoard(in_pcb)
     print("SES importiert:", pcbnew.ImportSpecctraSES(board, ses), "| Leiterbahnsegmente:", len(board.GetTracks()))
-    # lose Bahnstuecke entfernen, die der Autorouter manchmal stehen laesst
-    weg = 0
-    for _ in range(20):
-        board.BuildConnectivity()
-        con = board.GetConnectivity()
-        lose = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and con.TestTrackEndpointDangling(t, False)]
-        if not lose:
-            break
-        for t in lose:
-            board.Remove(t)
-        weg += len(lose)
-    if weg:
-        print("lose Bahnstuecke entfernt:", weg)
+    # Lose Bahnstuecke des Autorouters werden hier nicht entfernt (pcbnew-Python stuerzt dabei ab);
+    # der DRC meldet sie als track_dangling, dann den Autorouter noch einmal laufen lassen.
     gnd = board.FindNet("/GND") or board.FindNet("GND")
     assert gnd is not None, "Netz GND fehlt"
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):

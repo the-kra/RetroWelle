@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetroWelle Lernpfad</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root { --gruen:#8A9A78; --creme:#EFE2C4; --gold:#C8A452; --dunkel:#2F3B2C; --rot:#B5412E; --feld:rgba(239,226,196,.06); --linie:rgba(239,226,196,.2); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--dunkel); color:var(--creme); font:16px/1.6 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+  header { background:var(--gruen); color:var(--dunkel); padding:22px 16px; border-bottom:6px solid var(--gold); }
+  header div { max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; }
+  header h1 { margin:0; font-size:1.5rem; letter-spacing:.12em; text-transform:uppercase; }
+  header a { color:var(--dunkel); font-weight:600; }
+  .seiten { display:flex; gap:6px; margin-left:auto; }
+  .seiten a { text-decoration:none; padding:5px 14px; border-radius:999px; border:1.5px solid var(--dunkel); font-size:.95rem; }
+  .seiten a.hier { background:var(--dunkel); color:var(--creme); }
+  .pfad { position:sticky; top:0; z-index:5; background:#263024; border-bottom:1px solid var(--linie); }
+  .pfad div { max-width:1080px; margin:0 auto; padding:8px 16px; display:flex; gap:8px; overflow-x:auto; }
+  .pfad a { flex:none; text-decoration:none; color:var(--creme); padding:5px 12px; border-radius:999px; border:1px solid var(--linie); font-size:.9rem; }
+  .pfad a b { color:var(--gold); margin-right:4px; }
+  h2 { scroll-margin-top:64px; }
+  main { max-width:1080px; margin:0 auto; padding:8px 16px 60px; }
+  h2 { font-size:.95rem; letter-spacing:.26em; text-transform:uppercase; color:var(--gold); margin:44px 0 12px; }
+  h3 { margin:0 0 6px; font-size:1.05rem; }
+  p { margin:6px 0 12px; }
+  a { color:var(--gold); }
+  .karte { background:var(--feld); border:1px solid var(--linie); border-radius:18px; padding:16px 18px; margin-bottom:16px; overflow:hidden; }
+  .zwei { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+  .zwei .karte { margin:0; }
+  canvas { width:100%; display:block; border-radius:12px; background:#1B2419; }
+  .leiste { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin:12px 0 4px; }
+  select, button { font:inherit; background:#263024; color:var(--creme); border:1px solid var(--linie); border-radius:10px; padding:6px 12px; }
+  button { cursor:pointer; }
+  input[type=range] { accent-color:var(--gold); width:170px; vertical-align:middle; }
+  .klein { font-size:.88rem; color:rgba(239,226,196,.74); }
+  ol, ul { margin:6px 0 10px; padding-left:1.3em; } li { margin:5px 0; }
+  .kette { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  .kette span { background:rgba(239,226,196,.08); border:1px solid var(--linie); border-radius:12px; padding:6px 12px; font-size:.92rem; }
+  .kette span small { display:block; color:rgba(239,226,196,.65); }
+  .kette i { color:var(--gold); font-style:normal; font-weight:700; }
+  model-viewer { width:100%; height:380px; background:radial-gradient(circle at 50% 35%,#55634b,#2a3427); border-radius:12px; }
+  .marke { background:var(--rot); color:#fff; border:2px solid #fff; border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+  .tabelle { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; min-width:620px; font-size:.93rem; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--linie); vertical-align:top; }
+  th { color:var(--gold); font-weight:600; }
+  code { background:rgba(0,0,0,.25); padding:1px 5px; border-radius:5px; }
+  .video video { display:block; width:min(100%, 340px); margin:0 auto 8px; border-radius:14px; background:#000; aspect-ratio:9/16; }
+  .frage button { display:block; width:100%; text-align:left; margin:6px 0; }
+  .frage button.richtig { background:#4F6B3A; border-color:#A9BC92; }
+  .frage button.falsch { background:#7A3327; border-color:#E0705A; }
+  .frage .erkl { display:none; margin-top:8px; }
+  .frage.fertig .erkl { display:block; }
+</style>
+</head>
+<body>
+<header><div><h1>Lernpfad UKW-Sender</h1><nav class="seiten"><a href="index.html">Projekt</a><a class="hier" href="antenne.html">Lernpfad</a><a href="messlabor.html">Messlabor</a></nav></div></header>
+<nav class="pfad"><div>
+  <a href="#s1"><b>1</b> Aha</a><a href="#s2"><b>2</b> Modulation</a><a href="#s3"><b>3</b> Endstufe</a><a href="#s4"><b>4</b> Dämpfungsglied</a><a href="#s5"><b>5</b> Antenne</a><a href="#s6"><b>6</b> Fragen</a>
+</div></nav>
+<main>
+<p class="klein" style="margin-top:18px">Sechs Stationen, von „Ah, so geht das“ bis zur Rechnung. Jede Station steht für sich; wer nur das Prinzip will, hört nach Station 1 auf. Zum Rechnen und Messen geht es ins <a href="messlabor.html">Messlabor</a>.</p>
+
+<h2 id="s1">1 · Aha: kurz gesagt</h2>
+<div class="karte">
+  <p><b>Ja: ein Stück Draht einlöten und im Gehäuse liegen lassen – mehr ist die Sendeantenne nicht.</b> Etwa 15 cm Litze am Lötpunkt <b>J5</b> (Aufdruck „ANT“), nach oben geführt und in die Rinne unter der Deckfläche gelegt. Das Radio steht direkt darüber und nimmt das Signal mit seiner eigenen Antenne auf.</p>
+  <p class="klein">Das ist so geplant, aber noch nicht aufgebaut. Ob die Lautstärke und Rauschfreiheit am Radio reichen, zeigt erst der Versuch; dafür ist die Dämpfung in Stufen schaltbar.</p>
+</div>
+
+<h2>1 · Aha: das Video</h2>
+<div class="karte video">
+  <video src="antenne_reel.mp4" poster="antenne_reel.jpg" controls playsinline preload="none"></video>
+  <p class="klein">Erklärvideo im Hochformat, ohne Ton. Gerechnete Animation, keine Aufnahme.</p>
+</div>
+
+<h2>1 · Aha: die Animation</h2>
+<div class="karte">
+  <canvas id="anim" height="400"></canvas>
+  <div class="leiste">
+    <button id="lauf">Pause</button>
+    <label>Dämpfung <select id="att"><option value="0">0 dB (nur Messen)</option><option value="10">10 dB</option><option value="20" selected>20 dB</option><option value="30">30 dB</option></select></label>
+    <label>Drahtlänge <input id="len" type="range" min="5" max="40" value="15"> <b id="lenT"></b></label>
+  </div>
+  <p class="klein">Stark verlangsamt und nicht maßstäblich: In Wirklichkeit wechselt der Strom im Draht 87,9 Millionen Mal pro Sekunde, und eine Welle ist 3,41 m lang – viel größer als das ganze Gerät.</p>
+  <ol>
+    <li><b>Der Sender-IC</b> (QN8027) erzeugt eine Wechselspannung mit 87,9 MHz, deren Frequenz im Takt der Musik leicht schwankt.</li>
+    <li><b>Im Draht</b> schiebt diese Spannung Ladungen hin und her. Am offenen Ende kann kein Strom fließen, dort ist dafür die Spannung am größten.</li>
+    <li><b>Um den Draht</b> entsteht ein elektrisches Wechselfeld. Ganz nah am Draht (Nahfeld) ist es am stärksten – dort steht das Radio.</li>
+    <li><b>Die Antenne des Radios</b> steht in diesem Feld. In ihr entsteht dieselbe Wechselspannung noch einmal, nur viel kleiner. Das Radio behandelt sie wie einen normalen Sender.</li>
+  </ol>
+</div>
+
+<h2 id="s2">2 · Vom Ton zur Funkwelle: die Modulation</h2>
+<div class="karte">
+  <canvas id="fm" height="260"></canvas>
+  <div class="leiste"><label>Lautstärke der Musik <input id="hub" type="range" min="0" max="100" value="70"></label></div>
+  <p>Oben der Ton, unten die Funkwelle. Die Funkwelle wird nie lauter oder leiser – sie wird <b>enger und weiter</b>. Ein lauter Ton verschiebt die Frequenz stärker (höchstens ±75 kHz um 87,9 MHz), ein hoher Ton verschiebt sie schneller. Das Radio misst genau diese Verschiebung und macht daraus wieder Ton.</p>
+  <p>Im Sender-IC QN8027 passiert das laut Datenblatt in vier Schritten:</p>
+  <ol>
+    <li><b>Takt:</b> Der Quarz Y1 schwingt mit 24 MHz. Eine Regelschleife (PLL) leitet daraus die Sendefrequenz ab und hält sie fest – deshalb driftet der Sender nicht.</li>
+    <li><b>Höhen anheben:</b> Hohe Töne werden vor dem Senden verstärkt (Preemphasis 50 µs), das Radio senkt sie wieder ab. So geht das Rauschen mit runter.</li>
+    <li><b>Stereo verpacken:</b> Aus links und rechts werden Summe (L+R) und Differenz (L−R). Die Differenz wird auf 38 kHz versetzt, dazu kommt ein 19-kHz-Pilotton. Ein Mono-Radio hört einfach nur die Summe.</li>
+    <li><b>Frequenz verschieben:</b> Dieses Gemisch verstellt den Oszillator im Takt der Musik. Fertig ist die Frequenzmodulation, kurz FM.</li>
+  </ol>
+</div>
+
+<h2 id="s3">3 · Die Endstufe</h2>
+<div class="karte">
+  <p>Die Endstufe ist der letzte Verstärker im IC. Sie macht aus dem schwachen Oszillatorsignal genug Spannung für die Antenne. Ihre Stärke stellt das Programm ein (Register <code>PA_TRGT</code>, 20 bis 75); RetroWelle nutzt die kleinste Stufe.</p>
+  <p>Am Ausgang hängt die Spule <b>L1</b>. Zusammen mit einem Kondensator im IC bildet sie einen <b>Schwingkreis</b>: Spule und Kondensator schieben Energie hin und her wie eine Schaukel. Schubst man im richtigen Takt an, schwingt sie mit wenig Kraft weit aus. Der IC stimmt seinen Kondensator selbst so ab, dass der richtige Takt die Sendefrequenz ist:</p>
+  <p><code>f = 1 / (2π·√(L·C))</code> – mit L = 150 nH braucht es bei 87,9 MHz rund 22 pF.</p>
+  <p class="klein">Nebeneffekt: Ein Schwingkreis mag nur seine eigene Frequenz. Vielfache davon (Oberwellen bei 176 und 264 MHz) werden schwächer. Wie stark sie hier wirklich sind, ist nicht gemessen.</p>
+</div>
+
+<h2>3 · Die Bauteile im Sendeteil</h2>
+<div class="karte tabelle">
+<table>
+  <tr><th>Bauteil</th><th>Wert</th><th>Aufgabe</th></tr>
+  <tr><td>U3</td><td>QN8027</td><td>Sender-IC: Stereo-Coder, Modulator, PLL und Endstufe in einem Gehäuse</td></tr>
+  <tr><td>Y1, C20, C21</td><td>24 MHz, 2 × 20 pF</td><td>Quarz mit Lastkondensatoren: der genaue Takt für die Sendefrequenz</td></tr>
+  <tr><td>C17, C19</td><td>4,7 µF</td><td>Koppelkondensatoren: lassen den Ton durch, halten Gleichspannung fern</td></tr>
+  <tr><td>R11/R12, R14/R15</td><td>10 kΩ / 2,2 kΩ</td><td>Spannungsteiler: verkleinern den Ton vom DAC, damit der Sender nicht übersteuert</td></tr>
+  <tr><td>C22, C23, C24</td><td>10 µF, 1 nF, 10 nF</td><td>Stützkondensatoren direkt am IC: saubere Versorgung, kurze Wege für HF-Ströme</td></tr>
+  <tr><td>L1</td><td>150 nH</td><td>Spule des Ausgangs-Schwingkreises, liefert der Endstufe zugleich ihre Gleichspannung</td></tr>
+  <tr><td>C25</td><td>1 nF</td><td>Koppelkondensator zur Antenne: bei 87,9 MHz nur 1,8 Ω, für Gleichstrom gesperrt</td></tr>
+  <tr><td>R16, R17, R18</td><td>62 Ω, 240 Ω, 62 Ω</td><td>Pi-Dämpfungsglied 20 dB, mit SW3 schaltbar</td></tr>
+  <tr><td>R19, R20, R21</td><td>100 Ω, 75 Ω, 100 Ω</td><td>Pi-Dämpfungsglied 10 dB, mit SW4 schaltbar</td></tr>
+  <tr><td>J5</td><td>Lötauge</td><td>Anschluss für den Antennendraht</td></tr>
+  <tr><td>J6</td><td>U.FL-Buchse</td><td>Messanschluss, liegt parallel zu J5</td></tr>
+</table>
+</div>
+
+<h2 id="s4">4 · Das Pi-Dämpfungsglied</h2>
+<div class="karte">
+  <h3>Wozu braucht man das hier überhaupt?</h3>
+  <p>Der Sender-IC kann mehr Leistung abgeben, als ein privater UKW-Sender abstrahlen darf (50 nW ERP). Die Endstufe lässt sich per Programm nur bis zu einer untersten Stufe herunterdrehen. Was dann noch zu viel ist, muss <b>zwischen Sender und Antenne</b> weg – dafür sitzt dort ein Dämpfungsglied. Es macht aus der Leistung vor der Antenne gezielt Wärme.</p>
+  <h3>Ist das ein Filter?</h3>
+  <p>Nein, und die Verwechslung liegt nahe. Ein <b>Filter</b> behandelt Frequenzen unterschiedlich (lässt 87,9 MHz durch, sperrt 176 MHz) und braucht dafür Spulen und Kondensatoren. Ein <b>Dämpfungsglied</b> besteht nur aus Widerständen und macht <b>alle Frequenzen gleich viel leiser</b>. Es gibt auch Pi-Filter, die genauso aussehen – dort sind die Querglieder Kondensatoren und das Längsglied eine Spule. Das Filtern erledigt in dieser Schaltung der Schwingkreis mit L1 aus Station 3.</p>
+  <h3>Warum nicht einfach ein Widerstand in Reihe?</h3>
+  <p>Ein einzelner Längswiderstand würde auch dämpfen, aber der Sender sähe dann nicht mehr 50 Ω, sondern mehr – und wie viel gedämpft wird, hinge davon ab, was dahinter hängt. Das Pi-Glied zeigt nach <b>beiden Seiten 50 Ω</b> und dämpft um einen festen, berechenbaren Wert. Deshalb kann man mehrere hintereinanderschalten und einfach die dB addieren, und das Messgerät an J6 zeigt verlässliche Werte.</p>
+</div>
+<div class="karte">
+  <h3>Schaltung und Rechnung</h3>
+  <svg viewBox="0 0 720 250" role="img" aria-label="Schaltbild Pi-Dämpfungsglied zwischen Quelle und Last" style="width:100%;max-width:760px;display:block;margin:0 auto">
+    <g fill="none" stroke="#EFE2C4" stroke-width="2.5">
+      <circle cx="60" cy="125" r="24"/><path d="M48 125 q6 -14 12 0 t12 0"/>
+      <path d="M60 101 V50 H110 M170 50 H330 M410 50 H600 V90 M600 160 V200 H60 V149"/>
+      <rect x="110" y="38" width="60" height="24" rx="3"/>
+      <path d="M250 50 V90 M250 160 V200"/><rect x="238" y="90" width="24" height="70" rx="3"/>
+      <rect x="330" y="38" width="80" height="24" rx="3"/>
+      <path d="M490 50 V90 M490 160 V200"/><rect x="478" y="90" width="24" height="70" rx="3"/>
+      <rect x="588" y="90" width="24" height="70" rx="3"/>
+    </g>
+    <g fill="#EFE2C4"><circle cx="250" cy="50" r="4"/><circle cx="490" cy="50" r="4"/><circle cx="250" cy="200" r="4"/><circle cx="490" cy="200" r="4"/></g>
+    <g fill="none" stroke="#C8A452" stroke-width="1.5" stroke-dasharray="6 5"><rect x="212" y="20" width="316" height="205" rx="12"/></g>
+    <g font-family="system-ui,sans-serif" font-size="15" fill="#EFE2C4">
+      <text x="22" y="95">U₀</text><text x="112" y="30">Z₀ = 50 Ω</text>
+      <text x="270" y="130">R<tspan baseline-shift="sub" font-size="11">q</tspan></text><text x="352" y="30">R<tspan baseline-shift="sub" font-size="11">l</tspan></text>
+      <text x="510" y="130">R<tspan baseline-shift="sub" font-size="11">q</tspan></text><text x="622" y="130">Z₀</text>
+      <text x="196" y="44" fill="#C8A452">U₁</text><text x="540" y="44" fill="#C8A452">U₂</text>
+      <text x="300" y="244" fill="#C8A452">Pi-Glied</text><text x="40" y="244">Sender</text><text x="580" y="244">Antenne</text>
+    </g>
+  </svg>
+  <p>Zwei Querwiderstände R<sub>q</sub> und ein Längswiderstand R<sub>l</sub> – das Schaltbild sieht aus wie der griechische Buchstabe Pi (Π). Ein Dämpfungsglied muss zwei Dinge gleichzeitig können:</p>
+  <ol>
+    <li><b>Anpassung:</b> Der Sender soll weiterhin 50 Ω sehen, egal ob das Glied eingeschaltet ist. Eingangswiderstand bei Abschluss mit Z₀:<br>
+      <code>Z<sub>e</sub> = R<sub>q</sub> || (R<sub>l</sub> + R<sub>q</sub> || Z₀) = Z₀</code></li>
+    <li><b>Dämpfung:</b> R<sub>l</sub> und die Parallelschaltung R<sub>q</sub> || Z₀ bilden einen Spannungsteiler:<br>
+      <code>K = U₁ / U₂ = (R<sub>l</sub> + R<sub>q</sub> || Z₀) / (R<sub>q</sub> || Z₀)</code>, <code>a = 20 · lg K</code> in dB</li>
+  </ol>
+  <p>Aus diesen zwei Gleichungen folgen die Bemessungsformeln:</p>
+  <p><code>R<sub>q</sub> = Z₀ · (K + 1) / (K − 1)</code> &nbsp; <code>R<sub>l</sub> = Z₀ · (K² − 1) / (2K)</code></p>
+  <div class="tabelle"><table>
+    <tr><th>Rechenschritt</th><th>20-dB-Stufe (SW3)</th><th>10-dB-Stufe (SW4)</th></tr>
+    <tr><td>K = 10^(a/20)</td><td>10</td><td>3,162</td></tr>
+    <tr><td>R<sub>q</sub> ideal</td><td>50 · 11/9 = 61,1 Ω</td><td>50 · 4,162/2,162 = 96,2 Ω</td></tr>
+    <tr><td>R<sub>l</sub> ideal</td><td>50 · 99/20 = 247,5 Ω</td><td>50 · 9/6,325 = 71,2 Ω</td></tr>
+    <tr><td>gewählt (E24)</td><td>62 Ω / 240 Ω / 62 Ω</td><td>100 Ω / 75 Ω / 100 Ω</td></tr>
+    <tr><td>Probe: R<sub>q</sub> || Z₀</td><td>62·50/112 = 27,68 Ω</td><td>100·50/150 = 33,33 Ω</td></tr>
+    <tr><td>Probe: K</td><td>(240 + 27,68)/27,68 = 9,67</td><td>(75 + 33,33)/33,33 = 3,25</td></tr>
+    <tr><td>Probe: a = 20·lg K</td><td><b>19,7 dB</b></td><td><b>10,2 dB</b></td></tr>
+    <tr><td>Probe: Z<sub>e</sub></td><td>62 || 267,68 = 50,3 Ω</td><td>100 || 108,33 = 52,0 Ω</td></tr>
+    <tr><td>Leistung am Ausgang</td><td>1/K² ≈ 1,1 %</td><td>1/K² ≈ 9,5 %</td></tr>
+  </table></div>
+  <ul>
+    <li><b>dB addieren sich:</b> Beide Stufen hintereinander ergeben 19,7 + 10,2 ≈ 30 dB, also ein Tausendstel der Leistung. Das funktioniert, weil jede Stufe am Ein- und Ausgang wieder rund 50 Ω zeigt.</li>
+    <li><b>Wo bleibt die Leistung?</b> Sie wird in den Widerständen zu Wärme. Bei wenigen Mikrowatt ist das nicht spürbar, Bauform 0603 reicht.</li>
+    <li><b>Umschalten:</b> Ein zweipoliger Umschalter trennt das Glied an Ein- und Ausgang ab und legt eine Brücke dazwischen. Nur R<sub>l</sub> kurzzuschließen wäre falsch – dann lägen beide R<sub>q</sub> weiter parallel zur Leitung.</li>
+    <li><b>Pi oder T?</b> Das T-Glied (zwei Längs-, ein Querwiderstand) kann dasselbe. Beim Pi-Glied liegen die Querwiderstände an Masse, das lässt sich auf der Platine kurz anbinden.</li>
+  </ul>
+  <p class="klein">Die 50 Ω sind die übliche Bezugsgröße der Messtechnik. Der Ausgang des QN8027 und der kurze Draht haben in Wirklichkeit andere Werte; die Dämpfung stimmt deshalb am Draht nur ungefähr, an einem 50-Ω-Messgerät an J6 dagegen genau.</p>
+</div>
+
+<h2 id="s5">5 · Antenne: der Weg auf der Platine</h2>
+<div class="karte">
+  <div class="kette">
+    <span>QN8027<small>Pin RFO</small></span><i>→</i>
+    <span>L1 150 nH<small>Schwingkreis</small></span><i>→</i>
+    <span>C25 1 nF<small>trennt Gleichspannung</small></span><i>→</i>
+    <span>SW3 · 20 dB<small>R16–R18</small></span><i>→</i>
+    <span>SW4 · 10 dB<small>R19–R21</small></span><i>→</i>
+    <span>J5 Draht<small>und J6 Messbuchse</small></span>
+  </div>
+  <ul>
+    <li><b>L1</b> bildet mit einer Kapazität im IC einen Schwingkreis, der auf die Sendefrequenz abgestimmt wird. Nur dort ist der Ausgang „laut“, Oberwellen werden gedämpft.</li>
+    <li><b>C25</b> lässt die Hochfrequenz durch und hält die Gleichspannung des IC von der Antenne fern.</li>
+    <li><b>SW3 und SW4</b> schalten zwei Dämpfungsglieder einzeln ein: zusammen 0, 10, 20 oder 30 dB. Jede 10 dB sind ein Zehntel der Leistung.</li>
+    <li><b>Die Massefläche</b> der Platine ist die zweite Hälfte der Antenne (das Gegengewicht). Ohne sie hätte der Strom im Draht keinen Rückweg.</li>
+    <li><b>J6</b> (U.FL) liegt am selben Punkt wie der Draht. Dort wird gemessen – dann ohne Draht an J5.</li>
+  </ul>
+  <p class="klein">Die zweite Antenne auf der Platine gehört dem ESP32: die gezackte Leiterbahn am Rand des Moduls. Sie arbeitet bei 2,4 GHz für WLAN und Bluetooth. Dort ist eine Viertelwelle nur 31 mm lang und passt als Leiterbahn aufs Modul. Links davon ist die Platine frei von Kupfer, damit sie strahlen kann.</p>
+</div>
+
+<h2>5 · Antenne bauen</h2>
+<div class="zwei">
+  <div class="karte">
+    <h3>Schritt für Schritt</h3>
+    <ol>
+      <li>15 cm isolierte Litze abschneiden (0,14 bis 0,5 mm²; Farbe egal).</li>
+      <li>Ein Ende 3 mm abisolieren, verdrillen, verzinnen.</li>
+      <li>Von oben in das Loch <b>J5 „ANT“</b> stecken und verlöten. Das Lötauge ist mit 1,3 mm Bohrung extra groß.</li>
+      <li>Platine auf die Säulen im Boden schrauben.</li>
+      <li>Draht nach vorne führen und in die <b>Rinne unter der Deckfläche</b> legen, mit einem Tropfen Kleber oder einem Streifen Klebeband sichern.</li>
+      <li>Das freie Ende bleibt offen und isoliert. Nicht an Masse löten, nicht verknoten.</li>
+      <li>Oberteil aufsetzen, Radio draufstellen, am Radio die eingestellte Frequenz suchen.</li>
+    </ol>
+  </div>
+  <div class="karte">
+    <h3>Worauf es ankommt</h3>
+    <ul>
+      <li><b>Gestreckt legen, nicht aufwickeln.</b> Eine Spule hebt das Feld größtenteils auf.</li>
+      <li><b>Weg vom ESP32 und von der USB-Buchse.</b> Dort sind die Störungen am stärksten.</li>
+      <li><b>Nah ans Radio.</b> Unter der Deckfläche sind es nur 2–3 mm Kunststoff bis zum Radioboden.</li>
+      <li><b>Teleskopantenne des Radios</b> braucht nicht ausgezogen zu sein; bei schwachem Empfang ein Stück herausziehen oder das Radio auf dem Sockel verschieben.</li>
+      <li><b>Länge:</b> 10–20 cm. Länger strahlt stärker – dann muss mehr Dämpfung eingeschaltet werden, damit die 50 nW ERP eingehalten bleiben.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>5 · Wie wäre die Antenne besser?</h2>
+<div class="karte tabelle">
+<table>
+  <tr><th>Variante</th><th>Wirkung</th><th>Warum nicht einfach so</th></tr>
+  <tr><td>Draht 85 cm (λ/4)</td><td>strahlt um Größenordnungen besser, gerechnet rund 40 dB mehr als 15 cm</td><td>passt nicht in den Sockel; mit der vollen Senderleistung weit über 50 nW ERP</td></tr>
+  <tr><td>Verlängerungsspule am Drahtanfang</td><td>gleicht den kapazitiven Blindwiderstand des kurzen Drahts aus, deutlich mehr Strom im Draht</td><td>muss auf die Frequenz abgestimmt werden; beim Verstellen der Frequenz stimmt sie nicht mehr</td></tr>
+  <tr><td>Größeres Gegengewicht (Blech oder Folie im Boden an GND)</td><td>stabileres Verhalten, weniger abhängig vom USB-Kabel</td><td>sinnvolle Ergänzung, kostet fast nichts – Kandidat für den Aufbau</td></tr>
+  <tr><td>Draht als Schleife unter dem Radio</td><td>magnetische Kopplung ins Radio, wenig Fernwirkung</td><td>passt eher zu Radios mit Ferritantenne (Mittelwelle), UKW-Geräte nutzen den Stab</td></tr>
+  <tr><td>Direkt in die Antennenbuchse des Radios</td><td>sauberster Empfang, fast keine Abstrahlung</td><td>viele Kofferradios haben keine Buchse; dann mit 30 dB Dämpfung und Kabel</td></tr>
+</table>
+</div>
+<div class="karte">
+  <p>„Besser“ heißt hier nicht „stärker“. Das Radio steht wenige Zentimeter entfernt, und erlaubt sind nur 50 nW ERP. Gesucht ist eine Antenne, die <b>zuverlässig ins Radio koppelt und sonst möglichst wenig abstrahlt</b>. Ein kurzer, schlecht angepasster Draht direkt unter dem Radio ist dafür passend; die Feinarbeit macht die schaltbare Dämpfung.</p>
+</div>
+
+<h2>5 · Warum keine lange Leiterbahn auf der Platine?</h2>
+<div class="karte">
+  <ul>
+    <li><b>Zu klein für die Wellenlänge.</b> Die Platine ist 86 × 54 mm, die Welle 3,41 m. Selbst eine gefaltete Bahn rund um die Platine bleibt elektrisch winzig. Gefaltete Stücke mit Strom in Gegenrichtung heben sich zudem teilweise auf.</li>
+    <li><b>Die Massefläche liegt direkt darunter.</b> Eine Bahn 1,6 mm über Kupfer ist eine Leitung, keine Antenne – das Feld bleibt zwischen Bahn und Masse. Man müsste einen Streifen der Platine kupferfrei lassen, wie beim ESP32.</li>
+    <li><b>Der ESP32 braucht seine eigene freie Zone.</b> Eine UKW-Bahn daneben würde seine 2,4-GHz-Antenne verstimmen und dessen Störungen einsammeln.</li>
+    <li><b>Falscher Ort.</b> Die Platine sitzt hinten am USB-Fenster. Das Radio steht oben. Der Draht kommt genau dorthin, wo er gebraucht wird.</li>
+    <li><b>Nicht veränderbar.</b> Einen Draht kann man kürzen, verlängern und anders legen. Eine Leiterbahn steht fest, bevor irgendetwas gemessen ist.</li>
+  </ul>
+  <p class="klein">Bei 2,4 GHz ist das anders: Dort ist die Viertelwelle 31 mm lang, deshalb hat das ESP32-Modul seine Antenne als Leiterbahn.</p>
+</div>
+
+<h2>5 · Antenne in 3D</h2>
+<div class="zwei">
+  <div class="karte">
+    <model-viewer src="antenne.glb" camera-controls camera-orbit="-35deg 62deg auto" shadow-intensity="0.8" exposure="1.1" alt="Sockel ohne Oberteil mit Antennendraht und Radio">
+      <div class="marke" slot="hotspot-j5" data-position="0.0225 0.012 -0.0285" data-normal="0 1 0">J5: hier einlöten</div>
+      <div class="marke" slot="hotspot-draht" data-position="-0.02 0.0225 0.0297" data-normal="0 1 0">Antennendraht</div>
+    </model-viewer>
+    <h3>Draht unter dem Radio</h3>
+    <p class="klein">Oberteil weggelassen. Rot der Draht: vom Lötpunkt hoch, nach vorne und in der Rinne entlang. Das Radio steht im Betrieb auf dem Oberteil, 2–3 mm über dem Draht.</p>
+  </div>
+  <div class="karte">
+    <model-viewer src="platine.glb" camera-controls camera-orbit="20deg 45deg auto" shadow-intensity="0.8" exposure="1.0" alt="Platine"></model-viewer>
+    <h3>Die Platine</h3>
+    <p class="klein">Rechts in der Mitte das gelbe Lötauge „ANT“ (J5), daneben die Messbuchse J6. Darunter die zwei Schiebeschalter für die Dämpfung. Links das ESP32-Modul mit seiner eigenen Antenne am Platinenrand.</p>
+  </div>
+</div>
+
+<h2 id="s6">6 · Verstanden? Sechs Fragen zum Anklicken</h2>
+<div id="quiz"></div>
+<div class="karte"><b id="punkte">0 von 6 richtig</b></div>
+
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const F = { gold:'#C8A452', creme:'#EFE2C4', rot:'#E0705A', gruen:'#8A9A78', dunkelgruen:'#5E6B52', grau:'rgba(239,226,196,.4)' };
+let t = 0, laeuft = true, zuletzt = 0;
+function zeichne() {
+  const c = $('anim'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 400;
+  if (c.width !== Math.round(w * r)) { c.width = w * r; c.height = h * r; }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = '12px system-ui, sans-serif'; g.lineCap = 'round';
+  const att = +$('att').value, len = +$('len').value; $('lenT').textContent = len + ' cm';
+  const staerke = Math.pow(10, -att / 20) * Math.pow(len / 15, 2);          // Feld ~ Spannung, Drahtlaenge geht quadratisch in die Leistung ein
+  const sicht = Math.max(0.06, Math.min(1, 0.25 + 0.75 * Math.pow(staerke, 0.35)));
+  const m = Math.min(w / 560, 1.25), cx = w / 2, boden = h - 48;
+  const sb = 400 * m, sh = 44 * m, sx = cx - sb / 2, sy = boden - sh;       // Sockel
+  const rb = 370 * m, rh = 250 * m, rx = cx - rb / 2, ry = sy - rh;          // Radio
+  const ph = Math.sin(t * 3);
+  // Feldringe vom Draht
+  const dx0 = sx + sb * 0.78, dl = Math.min(sb * 0.7, len * 14 * m), dy = sy + 7 * m, mitte = dx0 - dl / 2;
+  for (let i = 0; i < 6; i++) {
+    const rad = ((t * 28 + i * 55) % 330) * m, a = sicht * (1 - rad / (330 * m)) * 0.8;
+    g.strokeStyle = 'rgba(200,164,82,' + a.toFixed(3) + ')'; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(mitte, dy, rad + dl / 2, rad * 0.75, 0, Math.PI, 2 * Math.PI); g.stroke();
+  }
+  // Radio
+  g.fillStyle = 'rgba(138,154,120,.55)'; g.strokeStyle = F.gruen; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(rx, ry, rb, rh, 38 * m); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(239,226,196,.35)'; g.beginPath(); g.roundRect(rx + 30 * m, ry + 95 * m, rb - 90 * m, rh - 135 * m, 16 * m); g.fill();
+  g.fillStyle = F.creme; g.fillText('Radio', rx + 14, ry + 22);
+  // Teleskopantenne des Radios mit angeregter Spannung
+  const ax = rx + rb + 10 * m, ay0 = ry + rh * 0.75, ay1 = ry - 70 * m;
+  g.strokeStyle = '#C9CCD0'; g.lineWidth = 4; g.beginPath(); g.moveTo(ax, ay0); g.lineTo(ax, ay1); g.stroke();
+  g.strokeStyle = 'rgba(224,112,90,' + sicht.toFixed(2) + ')'; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i <= 40; i++) { const y = ay0 + (ay1 - ay0) * i / 40; g[i ? 'lineTo' : 'moveTo'](ax + 9 * sicht * Math.sin(i * 0.9 - t * 6) * m * (i / 40), y); }
+  g.stroke(); g.fillStyle = F.creme; g.fillText('Antenne des Radios', Math.min(ax + 12, w - 118), ay1 + 14);
+  // Lautsprecherwellen
+  for (let i = 0; i < 3; i++) { const q = ((t * 0.8 + i / 3) % 1); g.strokeStyle = 'rgba(239,226,196,' + (sicht * (1 - q) * 0.8).toFixed(2) + ')'; g.lineWidth = 2;
+    g.beginPath(); g.arc(rx + rb * 0.42, ry + rh * 0.62, (14 + q * 46) * m, -0.6, 0.6); g.stroke(); }
+  // Sockel mit Platine
+  g.fillStyle = 'rgba(94,107,82,.8)'; g.strokeStyle = F.gruen; g.lineWidth = 2; g.beginPath(); g.roundRect(sx, sy, sb, sh, 8 * m); g.fill(); g.stroke();
+  const px = sx + sb * 0.62, pw = sb * 0.3, py = sy + sh - 14 * m;
+  g.fillStyle = '#1F6B3A'; g.fillRect(px, py, pw, 5 * m);
+  g.fillStyle = '#222'; g.fillRect(px + pw * 0.55, py - 6 * m, 16 * m, 6 * m);
+  g.fillStyle = F.creme; g.fillText('Platine', px + 2, sy + sh + 16); g.fillText('Sender-IC', px + pw * 0.55 - 8, sy + sh + 30);
+  g.fillStyle = F.grau; g.fillText('Sockel', sx + 10, sy + sh - 8);
+  // Draht: von der Platine hoch und unter der Decke nach links; Farbe = Spannung
+  g.lineWidth = 4; g.strokeStyle = F.rot; g.beginPath(); g.moveTo(dx0, py); g.lineTo(dx0, dy); g.lineTo(dx0 - dl, dy); g.stroke();
+  const n = 9;
+  for (let i = 0; i < n; i++) {                      // Ladungen pendeln, am offenen Ende am wenigsten Strom
+    const s = (i + 0.5) / n, ausl = 10 * m * (1 - s) * ph, x = dx0 - dl * s + ausl;
+    g.fillStyle = F.creme; g.beginPath(); g.arc(x, dy, 3, 0, 7); g.fill();
+  }
+  const uEnde = Math.cos(t * 3);
+  g.fillStyle = uEnde > 0 ? 'rgba(224,112,90,.9)' : 'rgba(120,170,220,.9)'; g.beginPath(); g.arc(dx0 - dl, dy, (4 + 5 * Math.abs(uEnde)) * m, 0, 7); g.fill();
+  g.fillStyle = F.creme; g.fillText('offenes Ende: Spannung ' + (uEnde > 0 ? '+' : '−'), Math.max(6, dx0 - dl - 40), dy - 14 * m - 4);
+  g.fillText('Antennendraht ' + len + ' cm', dx0 - dl / 2 - 50, dy + 18 * m + 4);
+  g.fillStyle = F.gold; g.fillText(att === 0 ? 'Dämpfung 0 dB – nur zum Messen' : 'Dämpfung ' + att + ' dB', 12, 20);
+}
+function takt(z) { if (laeuft) t += Math.min(0.05, (z - zuletzt) / 1000); zuletzt = z; zeichne(); requestAnimationFrame(takt); }
+$('lauf').onclick = () => { laeuft = !laeuft; $('lauf').textContent = laeuft ? 'Pause' : 'Weiter'; };
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { laeuft = false; $('lauf').textContent = 'Weiter'; }
+requestAnimationFrame(takt);
+
+// Frequenzmodulation: oben Ton, unten Traeger
+function zeichneFm() {
+  const c = $('fm'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = 260;
+  if (c.width !== Math.round(w * r)) { c.width = w * r; c.height = h * r; }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = '12px system-ui, sans-serif'; g.lineJoin = 'round';
+  const hub = +$('hub').value / 100, u = x => x / 520 - t * 0.12;
+  g.fillStyle = F.creme; g.fillText('Ton', 10, 18); g.fillText('Funkwelle (zur Anschauung stark gedehnt)', 10, 128);
+  g.strokeStyle = '#A9BC92'; g.lineWidth = 3; g.beginPath();
+  for (let x = 0; x <= w; x += 3) g[x ? 'lineTo' : 'moveTo'](x, 62 - 34 * hub * Math.sin(2 * Math.PI * u(x)));
+  g.stroke();
+  g.strokeStyle = F.gold; g.lineWidth = 2; g.beginPath();
+  for (let x = 0; x <= w; x += 1) g[x ? 'lineTo' : 'moveTo'](x, 190 - 48 * Math.sin(2 * Math.PI * x / 26 - 9 * hub * Math.cos(2 * Math.PI * u(x))));
+  g.stroke();
+}
+(function schleife() { zeichneFm(); requestAnimationFrame(schleife); })();
+
+// Fragen
+const FRAGEN = [
+  ['Was verändert die Musik an der Funkwelle bei UKW?', ['die Höhe (Amplitude)', 'die Frequenz', 'die Farbe des Drahts'], 1,
+   'Bei FM bleibt die Höhe gleich. Die Musik schiebt die Frequenz um höchstens ±75 kHz hin und her.'],
+  ['Wie lang ist eine Welle bei 87,9 MHz?', ['3,41 cm', '34 cm', '3,41 m'], 2,
+   'λ = c / f = 299 792 458 m/s ÷ 87 900 000 Hz ≈ 3,41 m.'],
+  ['Warum strahlt der 15-cm-Draht nur schwach?', ['weil er viel kürzer ist als eine Viertelwelle (85 cm)', 'weil er rot ist', 'weil Kupfer UKW nicht leitet'], 0,
+   'Gut strahlt ein Draht ab etwa λ/4. Mit 15 cm ist er elektrisch winzig – hier ist das erwünscht.'],
+  ['Wozu ist die Spule L1 am Ausgang des Sender-IC da?', ['sie speichert die Musik', 'sie bildet mit einem Kondensator einen Schwingkreis auf der Sendefrequenz', 'sie kühlt den IC'], 1,
+   'Spule und Kondensator schwingen bei f = 1 / (2π·√(L·C)) – wie eine Schaukel, die im richtigen Takt angeschubst wird.'],
+  ['SW3 und SW4 sind beide eingeschaltet (20 dB + 10 dB). Wie viel Leistung kommt noch an?', ['ein Dreißigstel', 'ein Tausendstel', 'die Hälfte'], 1,
+   'dB addieren sich: 30 dB. Je 10 dB ist ein Zehntel, also 1/10 · 1/10 · 1/10 = 1/1000.'],
+  ['Warum ist die UKW-Antenne keine Leiterbahn auf der Platine?', ['weil Leiterbahnen keinen Strom leiten', 'weil die Platine viel kleiner als die Wellenlänge ist und die Massefläche direkt darunter liegt', 'weil das verboten ist'], 1,
+   'Eine Bahn 1,6 mm über der Massefläche ist eine Leitung, keine Antenne. Beim ESP32 geht es, weil dort λ/4 nur 31 mm lang ist.'],
+];
+let richtig = 0;
+FRAGEN.forEach(([frage, antworten, loesung, erkl], n) => {
+  const k = document.createElement('div'); k.className = 'karte frage';
+  k.innerHTML = '<h3>' + (n + 1) + '. ' + frage + '</h3>';
+  antworten.forEach((a, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = a;
+    b.onclick = () => {
+      if (k.classList.contains('fertig')) return;
+      k.classList.add('fertig'); b.classList.add(i === loesung ? 'richtig' : 'falsch');
+      k.querySelectorAll('button')[loesung].classList.add('richtig');
+      if (i === loesung) richtig++;
+      k.querySelector('.erkl').textContent = (i === loesung ? 'Richtig. ' : 'Nicht ganz. ') + erkl;
+      $('punkte').textContent = richtig + ' von ' + FRAGEN.length + ' richtig';
+    };
+    k.appendChild(b);
+  });
+  const e = document.createElement('p'); e.className = 'erkl klein'; k.appendChild(e);
+  $('quiz').appendChild(k);
+});
+</script>
+</body>
+</html>
