@@ -41,6 +41,8 @@ PLACE = {
     "SW3": (76, 29.5, 180), "R16": (82.3, 33.0, 90), "R17": (82.3, 29.5, 90), "R18": (82.3, 26.0, 90),
     "J5": (66.5, 23.5, 0), "J6": (72, 23.8, 0),
 }
+# bedrahtete Loetstellen: ref -> (Bohrung, Loetauge) in mm
+GROSS = {"J2": (1.1, 1.9), "J3": (1.1, 1.9), "J4": (1.1, 1.9), "D1": (1.1, 1.9), "J5": (1.3, 2.8)}
 SHOW_REF = ("U", "J", "SW", "D", "Y")
 SILK = [  # (Text, x, y, Groesse, Drehung)
     ("RetroWelle", 56.5, 28.5, 2.2, 0), ("by kranzlab  -  v1.1", 56.5, 32, 1.1, 0),
@@ -111,6 +113,15 @@ def place(netfile, out_pcb, out_dsn):
             ni = pinnet.get((ref, pad.GetNumber()))
             if ni is not None:
                 pad.SetNet(ni)
+        if ref in GROSS:                       # Loetstellen fuer Handloetung groesser als in der Bibliothek
+            bohr, auge = GROSS[ref]
+            for pad in fp.Pads():
+                if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                    pad.SetDrillSize(pcbnew.VECTOR2I(MM(bohr), MM(bohr)))
+                    try:
+                        pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(MM(auge), MM(auge)))
+                    except TypeError:
+                        pad.SetSize(pcbnew.VECTOR2I(MM(auge), MM(auge)))
         r = fp.Reference()
         r.SetTextSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8)))
         r.SetTextThickness(MM(0.12))

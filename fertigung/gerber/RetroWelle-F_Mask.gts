@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,10.0.7*%
-%TF.CreationDate,2027-01-01T15:14:18+01:00*%
+%TF.CreationDate,2027-01-01T15:17:08+01:00*%
 %TF.ProjectId,RetroWelle,52657472-6f57-4656-9c6c-652e6b696361,rev?*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Soldermask,Top*%
 %TF.FilePolarity,Negative*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 10.0.7) date 2027-01-01 15:14:18*
+G04 Created by KiCad (PCBNEW 10.0.7) date 2027-01-01 15:17:08*
 %MOMM*%
 %LPD*%
 G01*

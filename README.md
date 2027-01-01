@@ -89,6 +89,7 @@ Aufbau ausprobiert werden:
 - 86 × 54 mm, zwei Lagen, 1,6 mm; Bauteile nur oben, kleinste Bauform 0603
 - hinten USB-C, vorne die ON-AIR-LED, links der ESP32 mit freier Antennenzone, rechts Sender, Schalter `SW3` und Antennenanschluss
 - Versorgung nur über USB-C (Netzteil oder Powerbank); ein Akku ist nicht vorgesehen
+- Lötstellen für Handlötung größer als in der Bibliothek: Stiftleisten und LED 1,1 mm Bohrung / 1,9 mm Lötauge, Antennenlötpunkt `J5` 1,3 / 2,8 mm
 - Leiterbahnen 0,25 mm, Abstand 0,15 mm, Durchkontaktierungen 0,6/0,3 mm; die Wärmevias unter dem ESP32 haben 0,2 mm Bohrung
 - Fertigungsdaten: [fertigung/](fertigung) (Gerber als ZIP, Bohrdaten, Bestückungspositionen, Stückliste)
 
